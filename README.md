@@ -4,6 +4,10 @@
 
 A personal glucose journal with a calm, responsive dashboard. Record four daily time slots, maintain your history, and view reports calculated from your own readings. Built for the Kenpath Junior Full Stack Developer – JavaScript & AI assignment.
 
+**Live application:** <https://sweety-web-sweety.up.railway.app>  
+**Live API health:** <https://sweety-web-sweety.up.railway.app/api/health>  
+**Demo:** `demo@sweety.local` / `SweetyDemo123!`
+
 This is a tracking application, not medical advice, diagnosis, a medical device, or a claim of healthcare regulatory compliance. All demo readings and screenshots use synthetic data. Development was AI-assisted; the Git history records genuine implementation milestones.
 
 ![Sweety dashboard](screenshots/03-dashboard.png)
@@ -188,7 +192,19 @@ node scripts/smoke-deployment.js https://YOUR_APPLICATION_DOMAIN
 
 This creates one uniquely named synthetic test account and removes its test reading. It never modifies existing users' readings. The GitHub Actions container job builds the exact Docker image and runs this check with an isolated PostgreSQL service. To seed a public demonstration, run `node database/seed.js` inside the hosted application's environment against its own database; never upload local medical data.
 
-The deployment must belong to the owner's verified personal hosting account. Company accounts and the explicitly excluded `caumangratani` account are not authorized. A live deployment URL will be documented after authenticated deployment and verification; repository configuration alone does not mean the application is hosted.
+The live application is hosted in the owner's verified **personal Railway workspace**, on the **Free plan**, with the web application and persistent PostgreSQL in an isolated `sweety` environment. The account's one-project allowance was already occupied, so the two Sweety services use available slots in the existing personal project; its original chatbot service and `production` environment were preserved. No company or `caumangratani` account was used for deployment.
+
+The hosted database is `sweety_db` on PostgreSQL 18, reached through Railway's private network. The service uses `PORT=8080`, an exact HTTPS `CLIENT_ORIGIN`, a new production-only JWT secret, and `/api/health` for readiness. Its pre-deploy command is `node database/bootstrap.js`, which creates the dedicated database if needed, applies the schema, and seeds synthetic demo data in order. Initial database creation requires a hosting database role with creation permission; it never drops existing databases or overwrites readings.
+
+The public deployment passed the API smoke workflow and an actual HTTPS browser check covering demo login, Secure/HttpOnly cookies, refresh persistence, reports, mobile layout, logout, and unexpected console errors. See the live screenshots below. Free hosting can sleep when idle and stops when its usage allowance is exhausted; it does not provide an always-on uptime guarantee. See [Railway's Free plan documentation](https://docs.railway.com/pricing/free-plan).
+
+For this owner's deployment, redeploy explicitly to the Sweety service and environment:
+
+```sh
+npx --yes --package @railway/cli@5.79.0 railway up --project 6df11e94-b765-4aa5-83d7-7271ffb638bb --service a8d4cbf9-b2d0-404d-9ff8-3fadfe64b989 --environment d67bf205-5bf6-4cb9-bc8d-c361ad891cfd --detach
+```
+
+The current deployment was uploaded through the authenticated personal CLI. Pushing GitHub alone does not redeploy it automatically. Other users should create or select their own personal project and use its identifiers.
 
 ## Database design and security
 
@@ -285,6 +301,8 @@ All images are captured from the running application with the synthetic demo acc
 | Previous-month report | [08-monthly-report.png](screenshots/08-monthly-report.png)             |
 | Validation feedback   | [09-validation.png](screenshots/09-validation.png)                     |
 | Mobile dashboard      | [10-mobile-view.png](screenshots/10-mobile-view.png)                   |
+| Live HTTPS dashboard  | [11-live-dashboard.png](screenshots/11-live-dashboard.png)             |
+| Live HTTPS mobile     | [12-live-mobile.png](screenshots/12-live-mobile.png)                   |
 
 ![Login](screenshots/01-login.png)
 ![Reports](screenshots/07-month-to-date-report.png)
@@ -299,6 +317,7 @@ All images are captured from the running application with the synthetic demo acc
 - No password reset, email verification, doctor roles, reminders, or medical interpretation is implemented.
 - Report detail rows cover the selected period; history uses pagination. Very large histories would benefit from server-side chart aggregation.
 - Deployment, HTTPS certificates, backups, monitoring, retention policies, and an independent security assessment remain deployment responsibilities.
+- The live demo uses Railway Free hosting, with idle sleep and usage limits. Persistent backups and production monitoring are not configured.
 - Docker database configuration is optional; local verification uses native PostgreSQL. No screen recording is required because actual screenshots are supplied.
 
 Practical future work: email verification/password reset, per-user timezone settings, exportable reports, opt-in reminders, explicitly authorized clinician access, and deployment monitoring.

@@ -70,16 +70,17 @@ The final browser run passed both workflows in 18.9 seconds. The walkthrough ref
 - [x] Frontend form tests and browser workflows.
 - [x] Optional database-only Docker Compose configuration, syntax verified.
 
-The Docker container itself was not started: runtime/database verification used the native isolated PostgreSQL cluster on `127.0.0.1:55432`. No container-runtime claim is made.
+The optional Docker Compose database was not started locally; local database verification used native PostgreSQL on `127.0.0.1:55432`. The full-stack Docker image was subsequently built and run with PostgreSQL in GitHub Actions and deployed successfully on Railway.
 
 ## Delivery and operational notes
 
 - Public repository: <https://github.com/Aahana-0204/sweety-glucose-tracker>, branch `main`.
 - Frontend: <http://127.0.0.1:5173>; API health: <http://127.0.0.1:4000/api/health>.
+- Live frontend: <https://sweety-web-sweety.up.railway.app>; live API: <https://sweety-web-sweety.up.railway.app/api/health>.
 - Application/test databases: `sweety_db` / `sweety_test_db`.
 - Demo login: `demo@sweety.local` / `SweetyDemo123!` (synthetic local account).
 - See README for the start commands; the Windows helper restarts the isolated database after reboot.
-- No public application hosting, password reset, email verification, per-user timezones, or server-side JWT revocation is implemented. These are documented limitations, not assignment requirements.
+- Public hosting uses the verified personal Railway Free account. Password reset, email verification, per-user timezones, and server-side JWT revocation are not implemented. Free hosting sleeps when idle and has usage limits.
 - Machine disk/memory pressure interrupted some intermediate installation/test runs; dependencies were repaired, checks rerun, and clean Linux CI independently passed. Download/browser caches were placed on D: for this workspace; no unrelated files or databases were deleted.
 - An intermediate dependency-relocation mistake and its restoration remain visible in the genuine Git history. Final source is present in the requested project root.
 
@@ -90,9 +91,22 @@ The Docker container itself was not started: runtime/database verification used 
 - [x] Verify production interface/proxy behavior in backend tests (73 backend tests passed).
 - [x] Prepare a non-root full-stack Docker image and secret-excluding build context.
 - [x] Add a container-build CI job and reusable deployment smoke check.
-- [ ] Verify personal hosting account ownership; company and `caumangratani` accounts are excluded.
-- [ ] Deploy the application and persistent PostgreSQL using that personal account.
-- [ ] Configure the exact HTTPS origin, production secrets, health check, and demo data.
-- [ ] Verify the live application and document its public URL.
+- [x] Verify personal hosting account ownership; company and `caumangratani` accounts are excluded.
+- [x] Deploy the application and persistent PostgreSQL using that personal account.
+- [x] Configure the exact HTTPS origin, production secrets, health check, and demo data.
+- [x] Verify the live application and document its public URL.
 
-Hosting account discovery found an expired Railway session and an excluded Vercel identity. Personal Railway login is required before cloud resources can be created. Docker is not currently available in the local terminal, so the new image will be verified by the container CI job and the actual hosting build, rather than claimed as locally tested.
+The personal Railway account was authenticated and its $0 Free plan activated through the provider API. The Free plan allows one project, so Sweety's two dedicated services were placed in an isolated `sweety` environment in the existing personal project. The original chatbot service and `production` environment were preserved. PostgreSQL uses a persistent 500 MB volume and the `sweety_db` database; application connections use private networking.
+
+The full-stack container build and PostgreSQL smoke workflow passed in [GitHub Actions](https://github.com/Aahana-0204/sweety-glucose-tracker/actions/runs/48247644454). Railway deployment `38a9cd50-1c04-4e0f-bb61-82b969cf5804` successfully ran database creation, schema setup, and demo seeding, and passed its readiness check. The deployed application code is from commit `590cfdc`.
+
+Live verification passed against the actual HTTPS URL:
+
+- Frontend and database health; synthetic registration and session authentication.
+- Reading creation, update, deletion, report averages/counts, and logout.
+- Demo login, Secure/HttpOnly/SameSite cookie attributes, browser refresh persistence.
+- Daily/previous-month reports, reading history, mobile layout, and mobile logout.
+- No unexpected browser console/runtime errors.
+- Actual live desktop and mobile screenshots saved as `11-live-dashboard.png` and `12-live-mobile.png`.
+
+Docker was not available in the local terminal; image execution was verified on Linux CI and the actual host. A recurrence of C: disk pressure was resolved by relocating only this project's stopped local PostgreSQL data to the dedicated D: cache and linking its original path; the local cluster was restarted successfully. No unrelated files, databases, or company resources were changed.
