@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   List,
@@ -16,17 +16,21 @@ import ReadingForm from '../readings/ReadingForm';
 import Toast from '../common/Toast';
 import { useAuth } from '../../context/AuthContext';
 import { formatDate, today } from '../../utils/dates';
+import { useJournalRefresh } from '../../hooks/useJournalRefresh';
 export default function Layout() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const demo = user.email === 'demo@sweety.local';
+  const [leavingDemo, setLeavingDemo] = useState(false);
   const [modal, setModal] = useState(null);
-  const [revision, setRevision] = useState(0);
+  const { revision, refresh: refreshJournal } = useJournalRefresh();
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
   const notify = (message, kind = 'success') => setNotice({ message, kind });
   const openReading = (reading = {}) => setModal(reading);
   const refresh = (message) => {
-    setRevision((value) => value + 1);
+    refreshJournal();
     if (message) notify(message);
   };
   useEffect(() => {
@@ -81,7 +85,7 @@ export default function Layout() {
             <div className="avatar">{user.name[0].toUpperCase()}</div>
             <div className="profile-name">
               <strong>{user.name}</strong>
-              <span>Personal account</span>
+              <span>{demo ? 'Shared demo account' : user.email}</span>
             </div>
           </div>
           <button
@@ -127,11 +131,40 @@ export default function Layout() {
           </div>
         </header>
         <main className="page-content">
+          {demo && (
+            <section className="demo-notice" aria-label="Shared demo account">
+              <div>
+                <strong>Demo journal · synthetic readings</strong>
+                <p>
+                  This shared account contains sample data. Your own account
+                  starts empty.
+                </p>
+              </div>
+              <button
+                className="btn secondary small"
+                disabled={leavingDemo}
+                onClick={async () => {
+                  setLeavingDemo(true);
+                  try {
+                    await logout();
+                    navigate('/register');
+                  } catch (error) {
+                    notify(error.message, 'error');
+                    setLeavingDemo(false);
+                  }
+                }}
+              >
+                {leavingDemo ? 'Opening…' : 'Create my own journal'}
+              </button>
+            </section>
+          )}
           <Outlet context={{ revision, openReading, refresh, notify }} />
         </main>
         <footer className="app-footer">
           <span>
-            <span className="status-dot" /> Your personal glucose journal
+            {demo
+              ? 'Shared synthetic demo journal'
+              : 'Your personal glucose journal'}
           </span>
           <span>For tracking. Not for diagnosis.</span>
         </footer>

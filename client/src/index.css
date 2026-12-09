@@ -273,43 +273,6 @@ select:focus {
   line-height: 1.9;
   color: #57716d;
 }
-.sample-card {
-  margin-top: 38px;
-  max-width: 350px;
-  padding: 24px;
-  background: #ffffffdb;
-  border: 1px solid #d9e9e3;
-  border-radius: 15px;
-  box-shadow: 0 12px 32px #2e67570a;
-}
-.sample-card strong {
-  font-size: 13px;
-}
-.soft-icon {
-  display: grid;
-  place-items: center;
-  width: 41px;
-  height: 41px;
-  border-radius: 10px;
-  background: #e4f4ef;
-  color: #0d9488;
-}
-.mini-bars {
-  height: 92px;
-  display: flex;
-  align-items: end;
-  gap: 9px;
-  padding: 14px 0;
-  margin: 10px 0;
-}
-.mini-bars i {
-  flex: 1;
-  border-radius: 4px 4px 0 0;
-  background: #abd9cc;
-}
-.mini-bars i:nth-child(3n) {
-  background: #279d8c;
-}
 .auth-footer {
   display: flex;
   align-items: center;
@@ -1036,12 +999,6 @@ tbody tr:last-child td {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-.status-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #0d9488;
 }
 .mobile-add {
   display: none;

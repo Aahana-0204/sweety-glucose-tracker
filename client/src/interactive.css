@@ -932,6 +932,60 @@ input[aria-invalid='true'] {
     padding: 15px;
   }
 }
+.auth-journal-note {
+  max-width: 350px;
+  margin-top: 28px;
+  padding: 20px;
+  background: #ffffffb8;
+  border: 1px solid #d9e9e3;
+  border-radius: 15px;
+  font-size: 13px;
+}
+.auth-journal-note p {
+  margin: 9px 0 0;
+  color: #57716d;
+  line-height: 1.7;
+}
+.demo-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  background: #fff9e9;
+  border: 1px solid #eadcaf;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.demo-notice p {
+  margin: 4px 0 0;
+  color: #79643f;
+}
+.demo-notice .btn {
+  flex-shrink: 0;
+}
+@media (max-width: 640px) {
+  .demo-notice {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 9px 12px;
+    font-size: 11px;
+    margin-bottom: 12px;
+  }
+  .demo-notice p {
+    display: none;
+  }
+  .demo-notice .btn {
+    padding: 4px 8px;
+    min-height: 30px;
+    font-size: 10px;
+  }
+  .page-content:has(.demo-notice) .page-heading .eyebrow,
+  .page-content:has(.demo-notice) .page-heading > div > p {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,13 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Check,
-  ShieldCheck,
-  Activity,
-} from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Brand from '../components/common/Brand';
 export default function AuthPage({ register = false }) {
@@ -59,29 +52,10 @@ export default function AuthPage({ register = false }) {
             Track your glucose. Understand your health.
             <br />A simpler way to keep your daily readings together.
           </p>
-          <div className="sample-card">
-            <div className="flex items-center gap-3">
-              <span className="soft-icon">
-                <Activity size={22} />
-              </span>
-              <div>
-                <strong>Small steps, everyday</strong>
-                <div className="muted text-sm">
-                  Build a record you can look back on.
-                </div>
-              </div>
-            </div>
-            <div className="mini-bars" aria-hidden="true">
-              {[38, 56, 44, 70, 51, 64, 48, 77, 62, 85, 66, 80].map(
-                (height, i) => (
-                  <i key={i} style={{ height: `${height}%` }} />
-                ),
-              )}
-            </div>
-            <div className="flex justify-between text-xs muted">
-              <span>CONSISTENCY OVER PERFECTION</span>
-              <Check size={15} />
-            </div>
+          <div className="auth-journal-note">
+            <strong>Your journal starts empty.</strong>
+            <p>Charts and reports appear only after you save your readings.</p>
+            <p>The shared demo account contains editable synthetic readings.</p>
           </div>
         </div>
         <p className="auth-footer">
