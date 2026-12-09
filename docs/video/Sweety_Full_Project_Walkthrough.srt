@@ -1,0 +1,109 @@
+1
+00:00:00,504 --> 00:00:06,973
+Sweety | Full stack project walkthrough
+React + Express + PostgreSQL. All measurements in this recording are synthetic demonstration data.
+
+2
+00:00:06,973 --> 00:00:18,055
+1. Create a personal account
+Registration saves a user account. Passwords are hashed with bcrypt, and each user sees only their own readings.
+
+3
+00:00:18,055 --> 00:00:24,526
+2. Start with an empty day
+Personal accounts have no invented values. Synthetic historical entries were prepared only to demonstrate charts and reports.
+
+4
+00:00:24,526 --> 00:00:35,619
+3. Required value and range validation
+The form rejects missing values and values outside the whole-number range of 40–600 mg/dL.
+
+5
+00:00:35,619 --> 00:00:43,933
+4. Future dates are not allowed
+A future date shows a clear validation message. The same rule is enforced by the API and database.
+
+6
+00:00:43,933 --> 00:00:51,324
+5. Save the first reading
+A real database save updates the slot card, daily progress, summary and chart.
+
+7
+00:00:51,324 --> 00:01:10,737
+6. Four slots, one reading per slot
+Recorded slots become unavailable. The next-slot action guides entry through breakfast, lunch and dinner.
+
+8
+00:01:10,737 --> 00:01:18,131
+7. The daily limit is enforced
+All four slots are recorded. Adding another reading is blocked; existing entries remain editable.
+
+9
+00:01:18,131 --> 00:01:27,376
+8. Inspect the report calculation
+100 + 120 + 140 + 160 = 520. The saved-day average is 130.0 mg/dL, with four readings.
+
+10
+00:01:27,376 --> 00:01:35,703
+9. Browse historical days
+Calendar navigation loads the selected day from the database, including its actual recorded-slot count.
+
+11
+00:01:35,703 --> 00:01:47,714
+10. Explore interactive charts
+Change the time range, filter by slot, and switch between line and area views. Points represent saved measurements.
+
+12
+00:01:47,714 --> 00:01:55,109
+11. Edit directly from a chart point
+Selecting a point opens its saved reading. Cancel leaves the record unchanged.
+
+13
+00:01:55,109 --> 00:02:08,963
+12. Readings, pagination and filters
+History is loaded from the API. Pagination and date, slot and exact-value filters work across the saved history.
+
+14
+00:02:08,963 --> 00:02:18,210
+13. Edit a reading and see the saved result
+Change today’s fasting value to 105. The updated value persists in history and is used by the reports.
+
+15
+00:02:18,210 --> 00:02:27,449
+14. Daily report and CSV download
+Daily statistics and slot details use the selected date. Export CSV downloads the real report rows.
+
+16
+00:02:27,449 --> 00:02:38,538
+15. Month-to-date and previous-month reports
+Month-to-date runs from the first through the selected date. Monthly means the whole previous calendar month.
+
+17
+00:02:38,538 --> 00:02:49,633
+16. Delete with confirmation
+Keep reading cancels deletion. Confirming deletion removes the owned row and refreshes the history.
+
+18
+00:02:49,633 --> 00:03:01,642
+17. Real account settings
+Profile values come from the signed-in account. Saving requires the current password and updates the sidebar.
+
+19
+00:03:01,642 --> 00:03:12,733
+18. Change a password securely
+The new password is saved as a hash. Older sessions are revoked, while this browser receives a replacement cookie.
+
+20
+00:03:12,733 --> 00:03:24,742
+19. Responsive mobile experience
+This is the same working application in a mobile-sized browser frame, with real navigation and saved account data.
+
+21
+00:03:24,742 --> 00:03:36,750
+20. Logout and sign in with the updated password
+The old browser session is cleared. The new password restores the same account and preserved reading history.
+
+22
+00:03:36,750 --> 00:03:45,078
+21. Complete handoff and verification
+128 tests, a passing production build and CI, setup instructions, demo seed, screenshots and a four-page system-design overview.

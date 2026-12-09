@@ -315,6 +315,12 @@ npm run test:e2e
 
 Playwright starts the frontend/API if they are not already running. Its demo walkthrough regenerates the ten screenshots. GitHub Actions runs lint, formatting, integration/component tests, and the production build with a PostgreSQL service.
 
+## Video walkthrough
+
+[Watch or download the complete walkthrough (MP4)](https://github.com/Aahana-0204/sweety-glucose-tracker/raw/refs/heads/main/docs/video/Sweety_Full_Project_Walkthrough.mp4) — **3 minutes 45 seconds**, approximately **5.4 MB**. English captions and bold click arrows are built into the video. It demonstrates registration, reading validation, all four slots, charts, filters, pagination, CSV exports, report calculations, editing/deletion, account and password changes, mobile navigation, and logout/login using synthetic demonstration data.
+
+The [optional subtitle file](docs/video/Sweety_Full_Project_Walkthrough.srt) is also included. The recording shows the local application; the live HTTPS deployment is linked at the top of this README.
+
 ## Screenshots
 
 All images are captured from the running application using synthetic accounts, not generated mockups. Screenshots 15 and 16 show a fresh personal test account whose readings were entered through the UI.
@@ -358,7 +364,7 @@ For a concise walkthrough of the implementation, use the [Word document](docs/Sw
 - Report detail rows cover the selected period; history uses pagination. Very large histories would benefit from server-side chart aggregation.
 - Deployment, HTTPS certificates, backups, monitoring, retention policies, and an independent security assessment remain deployment responsibilities.
 - The live demo uses Railway Free hosting, with idle sleep and usage limits. Persistent backups and production monitoring are not configured.
-- Docker database configuration is optional; local verification uses native PostgreSQL. No screen recording is required because actual screenshots are supplied.
+- Docker database configuration is optional; local verification uses native PostgreSQL. Both an actual screen recording and screenshots are supplied.
 
 Practical future work: email verification/password reset, per-user timezone settings, opt-in reminders, explicitly authorized clinician access, and deployment monitoring.
 
