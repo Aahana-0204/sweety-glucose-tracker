@@ -3,9 +3,13 @@ CREATE TABLE IF NOT EXISTS users (
   name VARCHAR(100) NOT NULL CHECK (length(trim(name)) > 0),
   email VARCHAR(255) NOT NULL UNIQUE CHECK (email = lower(email)),
   password_hash TEXT NOT NULL,
+  session_version INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Additive migration for existing installations; existing sessions start at version 0.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0;
 
 CREATE TABLE IF NOT EXISTS readings (
   id SERIAL PRIMARY KEY,
