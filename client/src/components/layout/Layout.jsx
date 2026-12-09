@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   List,
@@ -20,7 +20,6 @@ import { useJournalRefresh } from '../../hooks/useJournalRefresh';
 export default function Layout() {
   const { user, logout } = useAuth();
   const location = useLocation();
-  const navigate = useNavigate();
   const demo = user.email === 'demo@sweety.local';
   const [leavingDemo, setLeavingDemo] = useState(false);
   const [modal, setModal] = useState(null);
@@ -78,8 +77,12 @@ export default function Layout() {
         <div className="sidebar-bottom">
           <div className="privacy-note">
             <ShieldCheck size={23} />
-            <strong>Just for you.</strong>
-            <p>A private place for your readings and daily progress.</p>
+            <strong>{demo ? 'Shared demo.' : 'Just for you.'}</strong>
+            <p>
+              {demo
+                ? 'Synthetic readings shared by everyone using this demo account.'
+                : 'Your saved readings and daily progress.'}
+            </p>
           </div>
           <div className="profile">
             <div className="avatar">{user.name[0].toUpperCase()}</div>
@@ -146,8 +149,7 @@ export default function Layout() {
                 onClick={async () => {
                   setLeavingDemo(true);
                   try {
-                    await logout();
-                    navigate('/register');
+                    await logout('/register');
                   } catch (error) {
                     notify(error.message, 'error');
                     setLeavingDemo(false);

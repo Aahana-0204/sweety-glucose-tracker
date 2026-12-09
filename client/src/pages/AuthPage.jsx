@@ -59,7 +59,7 @@ export default function AuthPage({ register = false }) {
           </div>
         </div>
         <p className="auth-footer">
-          <ShieldCheck size={17} /> Private by design. Your readings stay yours.
+          <ShieldCheck size={17} /> Sign in to keep readings in your account.
         </p>
       </aside>
       <main className="auth-main">
