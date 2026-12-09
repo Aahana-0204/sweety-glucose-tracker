@@ -15,6 +15,7 @@ import { downloadReadings } from '../utils/export';
 import ReadingTable from '../components/readings/ReadingTable';
 import Modal from '../components/common/Modal';
 import LoadState from '../components/common/LoadState';
+import SyncStatus from '../components/common/SyncStatus';
 export default function Readings() {
   const { revision, openReading, refresh, notify } = useOutletContext();
   const [date, setDate] = useState('');
@@ -26,7 +27,7 @@ export default function Readings() {
   const [draftValue, setDraftValue] = useState('');
   const [value, setValue] = useState('');
   const [filterError, setFilterError] = useState('');
-  const { data, loading, error } = useLoad(
+  const { data, loading, error, updatedAt } = useLoad(
     () =>
       readingService.list({
         ...(date ? { date } : {}),
@@ -36,6 +37,7 @@ export default function Readings() {
         limit: 10,
       }),
     [date, slot, value, page, revision],
+    `${date}:${slot}:${value}:${page}`,
   );
   const filtered = Boolean(date || slot || value);
   function clearFilters() {
@@ -201,7 +203,8 @@ export default function Readings() {
             {value && <span className="filter-chip">{value} mg/dL</span>}
           </div>
         )}
-        <LoadState loading={loading} error={error} />
+        <SyncStatus updatedAt={updatedAt} loading={loading} error={error} />
+        <LoadState loading={loading && !data} error={error} />
         {data && (
           <>
             <ReadingTable

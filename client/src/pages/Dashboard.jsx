@@ -29,13 +29,14 @@ import Stats from '../components/reports/Stats';
 import TrendChart from '../components/reports/TrendChart';
 import ReadingTable from '../components/readings/ReadingTable';
 import LoadState from '../components/common/LoadState';
+import SyncStatus from '../components/common/SyncStatus';
 const icons = [Sunrise, Coffee, Sun, Moon];
 export default function Dashboard() {
   const { user } = useAuth();
   const { revision, openReading } = useOutletContext();
   const [date, setDate] = useState(today());
   const isToday = date === today();
-  const { data, loading, error } = useLoad(
+  const { data, loading, error, updatedAt } = useLoad(
     () =>
       Promise.all([
         reportService.get('daily', date),
@@ -44,6 +45,7 @@ export default function Dashboard() {
         readingService.list({ limit: 5 }),
       ]),
     [revision, date],
+    date,
   );
   const timeline = data ? [...data[2].readings, ...data[1].readings] : [];
   const days = calendarDays(date);
@@ -168,7 +170,8 @@ export default function Dashboard() {
           ))}
         </div>
       </div>
-      <LoadState loading={loading} error={error} />
+      <SyncStatus updatedAt={updatedAt} loading={loading} error={error} />
+      <LoadState loading={loading && !data} error={error} />
       {data && (
         <>
           <section className="journal-hero">
@@ -319,7 +322,7 @@ export default function Dashboard() {
               Calculated from your recorded readings
             </span>
           </div>
-          <Stats report={data[0]} />
+          <Stats report={data[0]} onEdit={openReading} />
           <div className="dashboard-middle">
             <section className="panel">
               <div className="panel-heading">
@@ -342,8 +345,14 @@ export default function Dashboard() {
               />
             </section>
             <aside className="rhythm-card">
-              <span className="eyebrow">YOUR LAST 7 DAYS</span>
-              <h2>A habit you can see.</h2>
+              <span className="eyebrow">
+                {formatDate(days[0])} — {formatDate(date)}
+              </span>
+              <h2>
+                {loggedDays
+                  ? `${loggedDays} recorded ${loggedDays === 1 ? 'day' : 'days'}`
+                  : 'No readings in these 7 days'}
+              </h2>
               <div className="rhythm-total">
                 <strong>{loggedDays}</strong>
                 <span>

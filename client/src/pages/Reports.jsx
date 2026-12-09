@@ -9,6 +9,7 @@ import Stats from '../components/reports/Stats';
 import TrendChart from '../components/reports/TrendChart';
 import ReadingTable from '../components/readings/ReadingTable';
 import LoadState from '../components/common/LoadState';
+import SyncStatus from '../components/common/SyncStatus';
 const tabs = [
   ['daily', 'Daily'],
   ['month-to-date', 'Month to date'],
@@ -24,9 +25,10 @@ export default function Reports() {
       : today();
   });
   const [type, setType] = useState('daily');
-  const { data, loading, error } = useLoad(
+  const { data, loading, error, updatedAt } = useLoad(
     () => reportService.get(type, date),
     [type, date, revision],
+    `${type}:${date}`,
   );
   return (
     <>
@@ -120,7 +122,8 @@ export default function Reports() {
         ))}
       </div>
       <div role="tabpanel" id="report-content" aria-labelledby={`tab-${type}`}>
-        <LoadState loading={loading} error={error} />
+        <SyncStatus updatedAt={updatedAt} loading={loading} error={error} />
+        <LoadState loading={loading && !data} error={error} />
         {data && (
           <>
             <div className="report-period">
@@ -138,7 +141,7 @@ export default function Reports() {
                     : 'First of the month through your selected date'}
               </span>
             </div>
-            <Stats report={data} />
+            <Stats report={data} onEdit={openReading} />
             <section className="panel mt-6">
               <div className="panel-heading">
                 <div>
