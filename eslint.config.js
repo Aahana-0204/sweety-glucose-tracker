@@ -40,12 +40,16 @@ module.exports = [
       'react-hooks/exhaustive-deps': 'warn',
       'no-unused-vars': [
         'error',
-        { varsIgnorePattern: '^[_A-Z]', argsIgnorePattern: '^_' },
+        { varsIgnorePattern: '^[_A-Z]', argsIgnorePattern: '^[_A-Z]' },
       ],
     },
   },
   {
     files: ['server/tests/**/*.js'],
     languageOptions: { globals: globals.jest },
+  },
+  {
+    files: ['e2e/**/*.js'],
+    languageOptions: { globals: globals.browser },
   },
 ];

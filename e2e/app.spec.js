@@ -107,7 +107,7 @@ test('demo walkthrough captures the actual application on desktop and mobile', a
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({
     path: 'screenshots/10-mobile-view.png',
-    fullPage: true,
+    fullPage: false,
   });
   expect(
     await page.evaluate(
