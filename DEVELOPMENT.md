@@ -45,9 +45,10 @@ Verified on **9 December 2026** using Node.js 24, PostgreSQL 17, and Chromium th
 | Jest / Supertest actual PostgreSQL API tests                        | 76 passed                                                                       |
 | Jest production cookie/header/proxy security tests                  | 4 passed                                                                        |
 | Actual PostgreSQL seed persistence tests                            | 2 passed                                                                        |
+| Actual PostgreSQL account update and session revocation tests       | 13 passed                                                                       |
 | Vitest / React Testing Library component, utility and refresh tests | 28 passed                                                                       |
-| Playwright desktop/mobile acceptance workflows                      | 4 passed                                                                        |
-| Total automated tests                                               | **114 passed**                                                                  |
+| Playwright desktop/mobile acceptance workflows                      | 5 passed                                                                        |
+| Total automated tests                                               | **128 passed**                                                                  |
 | ESLint                                                              | Passed                                                                          |
 | Prettier formatting check                                           | Passed                                                                          |
 | Production Vite build                                               | Passed; separate application/vendor/chart bundles                               |
@@ -60,9 +61,9 @@ Verified on **9 December 2026** using Node.js 24, PostgreSQL 17, and Chromium th
 | Mobile horizontal overflow and dialog navigation                    | Passed                                                                          |
 | Lockfile installation                                               | Local `npm ci --dry-run` passed; actual clean `npm ci` passed in GitHub Actions |
 
-GitHub Actions verifies lint, formatting, all 110 backend/component/utility tests, and the production build on Ubuntu with PostgreSQL. Browser tests run locally with the seeded demo database; the personal-data audit can also run against the live host using disposable synthetic accounts. Production security tests mock only credential lookup to inspect cookie/header/proxy behavior without modifying application data; the 76 API tests and two seed tests use the real dedicated test database.
+GitHub Actions verifies lint, formatting, all 123 backend/component/utility tests, and the production build on Ubuntu with PostgreSQL. Browser tests run locally with the seeded demo database; the personal-data and account workflows can also run against the live host using disposable synthetic accounts. Production security tests mock only credential lookup to inspect cookie/header/proxy behavior without modifying application data; the remaining backend tests use the real dedicated test database.
 
-All four browser workflows passed together, including a final capture run with reduced motion to avoid capturing partially animated charts. The walkthrough refreshes all ten required files in `screenshots/`; additional screenshots show the live site, chart controls, guided form, and a new personal account with its actual average calculation. Mobile images capture the actual device viewport, and desktop screenshots capture full pages.
+All five browser workflows passed together in 55.3 seconds, using reduced motion to avoid capturing partially animated charts. The walkthrough refreshes all ten required files in `screenshots/`; additional screenshots show the live site, chart controls, guided form, a new personal account with its actual average calculation, and working account settings. Mobile images capture actual responsive layouts, and desktop screenshots capture full pages.
 
 ## Completed bonuses
 
@@ -81,7 +82,7 @@ The optional Docker Compose database was not started locally; local database ver
 - Application/test databases: `sweety_db` / `sweety_test_db`.
 - Demo login: `demo@sweety.local` / `SweetyDemo123!` (synthetic shared account).
 - See README for the start commands; the Windows helper restarts the isolated database after reboot.
-- Public hosting uses the verified personal Railway Free account. Password reset, email verification, per-user timezones, and server-side JWT revocation are not implemented. Free hosting sleeps when idle and has usage limits.
+- Public hosting uses the verified personal Railway Free account. Password reset, email verification, and per-user timezones are not implemented. Password changes now revoke older JWT sessions through a server-checked account version. Free hosting sleeps when idle and has usage limits.
 - Machine disk/memory pressure interrupted some intermediate installation/test runs; dependencies were repaired, checks rerun, and clean Linux CI independently passed. Download/browser caches were placed on D: for this workspace; no unrelated files or databases were deleted.
 - An intermediate dependency-relocation mistake and its restoration remain visible in the genuine Git history. Final source is present in the requested project root.
 
@@ -138,3 +139,11 @@ The runtime code at commit `7926e21` passed both the clean Linux test/build job 
 The complete personal-data browser workflow then passed against the actual HTTPS deployment in 38.0 seconds, including account creation, correct empty state, summary calculations, entry editing, CSV contents, deletions, date/period persistence, cross-tab updates, and logout/login. The separate interactive/mobile browser check and API/database CRUD/report smoke check also passed. Screenshots 11, 12, 15, and 16 were captured from this live release using synthetic accounts. Hosting bootstrap logs confirmed that the existing demo was preserved.
 
 Local C: pressure recurred during browser verification. Project-generated dependencies and temporary test output were relocated to D:. The dependency move followed npm workspace links and temporarily relocated frontend/backend source too; both were restored from intact copies, the links corrected, and formatting, tests, build, and browser workflows verified. No source changes were lost and no unrelated files were removed.
+
+## Working account settings follow-up
+
+The earlier account identity block was display-only; the audit missed the lack of editable settings. `/account` now provides actual profile and password updates, current-password confirmation, discard, visibility controls, and database-created/updated timestamps. The profile and desktop/mobile navigation open it. Name/email changes retain the same user ID and reading history. Password changes increment the server-checked session version and issue a replacement cookie, invalidating older independent sessions. The shared demo permits name edits while preserving its public login credentials.
+
+All five local browser workflows passed together in 55.3 seconds. The enhanced account workflow also passed against the public HTTPS host in 26.3 seconds, including a profile save from the mobile layout and reload persistence. It verified wrong-password rejection, new credentials at login, an independently revoked older session, and retained readings. The live journal/mobile browser regression and database/API smoke checks passed afterward. Screenshots 17 and 18 were captured from the live account workflow with disposable synthetic data; other affected screenshots were refreshed for the Account navigation.
+
+The deployed runtime is commit `64308f8`, verified by the test/build and container smoke jobs in [GitHub Actions](https://github.com/Aahana-0204/sweety-glucose-tracker/actions/runs/48298864221). Railway deployment `f6339d8d-48fd-4a2a-a47d-a68f6aa44546` reached `SUCCESS` on the same verified personal account. Its additive schema migration preserves existing users/readings and version-zero sessions until expiry or a password change. No personal or shared-demo credentials were changed by verification; tests used their own newly created synthetic accounts.

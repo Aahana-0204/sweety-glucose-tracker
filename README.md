@@ -32,6 +32,7 @@ This is a tracking application, not medical advice, diagnosis, a medical device,
 - Summary cards open the saved entries behind the highest, lowest, average, and total; average details show the actual sum and divisor.
 - Automatic refresh each visible minute, when returning to the app, and after changes in another tab. Successful fetch times are displayed; chart selections survive background refreshes.
 - Explicit shared-demo labels and a working **Create my own journal** action. Personal accounts start empty, without seeded readings or decorative chart data.
+- Working Account settings for saved name/email changes and optional password changes, verified with the current password. Password changes revoke older sessions while retaining all readings.
 
 ### Explore the journal
 
@@ -46,6 +47,12 @@ Use **Export CSV** for every reading in the selected report period, or **Export 
 Dashboard dates and report dates/periods are stored in the URL and survive reloads. Empty charts and reading lists include a **Record a reading** action that opens the correct date. Signing in or out refreshes other open tabs so they cannot keep displaying the previous account's cached page. These cross-tab signals contain no credentials or reading values.
 
 See the [complete data and interaction audit](DATA_AND_INTERACTION_AUDIT.md) for page-by-page data sources, verified behavior, and the changes that removed misleading static content.
+
+### Manage your account
+
+Open **Account** from desktop/mobile navigation or select your profile in the sidebar. Edit your name or email, enter your current password, and select **Save account changes**. To change your password, also enter and confirm a new password. Saved details update the sidebar and survive refresh/login; your reading history stays attached to the same account. **Discard changes** restores the saved values. Joined and last-update dates come from the database.
+
+Changing a password increments the account's session version, revokes older session cookies, and issues a fresh Secure/HttpOnly production cookie for the current browser. Existing installations receive an additive schema migration; pre-migration version-zero sessions remain valid until expiry or a password change. The shared demo allows name edits but protects its public email/password; personal accounts can change all three fields. Email verification and forgotten-password recovery are not implemented.
 
 ## Stack and architecture
 
@@ -68,7 +75,7 @@ database/        Schema, safe setup script, synthetic demo seed
 server/tests/    API integration tests against a dedicated PostgreSQL database
 client/tests/    Reading form component tests
 e2e/             Actual browser workflows and screenshot capture
-screenshots/     Sixteen actual application screenshots, including live views
+screenshots/     Eighteen actual application screenshots, including live views
 ```
 
 ## Prerequisites
@@ -273,6 +280,7 @@ Previous month means the entire preceding calendar month, never the current mont
 | POST   | `/api/auth/login`                                                          | `{email,password}`; creates session                                         |
 | POST   | `/api/auth/logout`                                                         | Clear browser session cookie                                                |
 | GET    | `/api/auth/me`                                                             | Restore authenticated user                                                  |
+| PATCH  | `/api/auth/me`                                                             | Save `{name,email,current_password,new_password?}` and refresh the session  |
 | GET    | `/api/readings?date=2026-10-15&slot=after_lunch&value=120&page=1&limit=20` | List own readings; optional date, slot and exact glucose value; limit 1–100 |
 | POST   | `/api/readings`                                                            | Create `{reading_date,time_slot,glucose_value}`                             |
 | GET    | `/api/readings/:id`                                                        | Get an owned reading                                                        |
@@ -329,6 +337,8 @@ All images are captured from the running application using synthetic accounts, n
 | Guided reading entry   | [14-guided-reading.png](screenshots/14-guided-reading.png)             |
 | Fresh personal journal | [15-personal-journal.png](screenshots/15-personal-journal.png)         |
 | Actual average details | [16-average-calculation.png](screenshots/16-average-calculation.png)   |
+| Account settings       | [17-account-settings.png](screenshots/17-account-settings.png)         |
+| Mobile account         | [18-account-mobile.png](screenshots/18-account-mobile.png)             |
 
 ![Login](screenshots/01-login.png)
 ![Reports](screenshots/07-month-to-date-report.png)
@@ -337,15 +347,15 @@ All images are captured from the running application using synthetic accounts, n
 ## Notes, limits, and future improvements
 
 - PostgreSQL is used because the assignment explicitly requires it, despite its MERN wording.
-- The public demo password is only for a synthetic local account. Do not use it with personal medical data.
+- The public demo is a shared synthetic account. Create a personal account for your own journal.
 - Application timezone is fixed to Asia/Kolkata; individualized timezones are a future improvement.
-- JWT logout clears the current browser cookie. There is no server-side token revocation list; an independently copied token remains valid until expiry.
+- JWT logout clears the current browser cookie. Password changes revoke all older sessions through a server-checked account version; a copied token remains valid until expiry or a password change.
 - No password reset, email verification, doctor roles, reminders, or medical interpretation is implemented.
 - Report detail rows cover the selected period; history uses pagination. Very large histories would benefit from server-side chart aggregation.
 - Deployment, HTTPS certificates, backups, monitoring, retention policies, and an independent security assessment remain deployment responsibilities.
 - The live demo uses Railway Free hosting, with idle sleep and usage limits. Persistent backups and production monitoring are not configured.
 - Docker database configuration is optional; local verification uses native PostgreSQL. No screen recording is required because actual screenshots are supplied.
 
-Practical future work: email verification/password reset, per-user timezone settings, exportable reports, opt-in reminders, explicitly authorized clinician access, and deployment monitoring.
+Practical future work: email verification/password reset, per-user timezone settings, opt-in reminders, explicitly authorized clinician access, and deployment monitoring.
 
 See [DEVELOPMENT.md](DEVELOPMENT.md) for the execution checklist and verification evidence.

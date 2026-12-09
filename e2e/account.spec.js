@@ -172,6 +172,22 @@ test('account settings save real profile and password changes without losing rea
     await expect(page.getByLabel('Email address', { exact: true })).toHaveValue(
       updatedEmail,
     );
+    await page.getByLabel('Full name', { exact: true }).fill('Mobile Profile');
+    await page
+      .getByLabel('Current password', { exact: true })
+      .fill(updatedPassword);
+    await page
+      .getByRole('button', { name: 'Save account changes', exact: true })
+      .click();
+    await expect(
+      page
+        .getByRole('status')
+        .filter({ hasText: 'Account details saved successfully.' }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel('Full name', { exact: true })).toHaveValue(
+      'Mobile Profile',
+    );
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -179,7 +195,7 @@ test('account settings save real profile and password changes without losing rea
     ).toBe(true);
     await page.screenshot({
       path: 'screenshots/18-account-mobile.png',
-      fullPage: true,
+      fullPage: false,
     });
     expect(errors).toEqual([]);
   } finally {
