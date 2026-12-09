@@ -42,11 +42,11 @@ Verified on **9 December 2026** using Node.js 24, PostgreSQL 17, and Chromium th
 
 | Check                                                               | Result                                                                          |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Jest / Supertest actual PostgreSQL API tests                        | 69 passed                                                                       |
+| Jest / Supertest actual PostgreSQL API tests                        | 76 passed                                                                       |
 | Jest production cookie/header/proxy security tests                  | 4 passed                                                                        |
-| Vitest / React Testing Library component tests                      | 14 passed                                                                       |
-| Playwright desktop/mobile acceptance workflows                      | 2 passed                                                                        |
-| Total automated tests                                               | **89 passed** (including the previously verified component/browser suites)      |
+| Vitest / React Testing Library component and utility tests          | 23 passed                                                                       |
+| Playwright desktop/mobile acceptance workflows                      | 3 passed                                                                        |
+| Total automated tests                                               | **106 passed**                                                                  |
 | ESLint                                                              | Passed                                                                          |
 | Prettier formatting check                                           | Passed                                                                          |
 | Production Vite build                                               | Passed; separate application/vendor/chart bundles                               |
@@ -59,9 +59,9 @@ Verified on **9 December 2026** using Node.js 24, PostgreSQL 17, and Chromium th
 | Mobile horizontal overflow and dialog navigation                    | Passed                                                                          |
 | Lockfile installation                                               | Local `npm ci --dry-run` passed; actual clean `npm ci` passed in GitHub Actions |
 
-GitHub Actions verifies lint, formatting, all 87 backend/component tests, and the production build on Ubuntu with PostgreSQL. A verified passing pre-hosting implementation run is [available here](https://github.com/Aahana-0204/sweety-glucose-tracker/actions/runs/48241141185). Browser tests run locally with the seeded demo database. Production security tests mock only credential lookup to inspect cookie/header/proxy behavior without modifying application data; the 69 API tests use the real dedicated test database.
+GitHub Actions verifies lint, formatting, all 103 backend/component/utility tests, and the production build on Ubuntu with PostgreSQL. A verified passing pre-hosting implementation run is [available here](https://github.com/Aahana-0204/sweety-glucose-tracker/actions/runs/48241141185). Browser tests run locally with the seeded demo database. Production security tests mock only credential lookup to inspect cookie/header/proxy behavior without modifying application data; the 76 API tests use the real dedicated test database.
 
-The final browser run passed both workflows in 18.9 seconds. The walkthrough refreshes all ten files in `screenshots/`; the mobile image captures the real device viewport, and desktop screenshots capture full pages.
+The interactive-update browser run passed all three workflows in 50.9 seconds. The walkthrough refreshes all ten required files in `screenshots/`; additional screenshots show the live site, chart controls, and guided form. Mobile images capture the actual device viewport, and desktop screenshots capture full pages.
 
 ## Completed bonuses
 
@@ -98,7 +98,7 @@ The optional Docker Compose database was not started locally; local database ver
 
 The personal Railway account was authenticated and its $0 Free plan activated through the provider API. The Free plan allows one project, so Sweety's two dedicated services were placed in an isolated `sweety` environment in the existing personal project. The original chatbot service and `production` environment were preserved. PostgreSQL uses a persistent 500 MB volume and the `sweety_db` database; application connections use private networking.
 
-The full-stack container build and PostgreSQL smoke workflow passed in [GitHub Actions](https://github.com/Aahana-0204/sweety-glucose-tracker/actions/runs/48247644454). Railway deployment `38a9cd50-1c04-4e0f-bb61-82b969cf5804` successfully ran database creation, schema setup, and demo seeding, and passed its readiness check. The deployed application code is from commit `590cfdc`.
+The initial full-stack container build and PostgreSQL smoke workflow passed in [GitHub Actions](https://github.com/Aahana-0204/sweety-glucose-tracker/actions/runs/48247644454). The first hosted release, Railway deployment `38a9cd50-1c04-4e0f-bb61-82b969cf5804` from commit `590cfdc`, successfully ran database creation, schema setup, and demo seeding, and passed its readiness check. See the interactive-update notes below for the newer release.
 
 Live verification passed against the actual HTTPS URL:
 
@@ -110,3 +110,20 @@ Live verification passed against the actual HTTPS URL:
 - Actual live desktop and mobile screenshots saved as `11-live-dashboard.png` and `12-live-mobile.png`.
 
 Docker was not available in the local terminal; image execution was verified on Linux CI and the actual host. A recurrence of C: disk pressure was resolved by relocating only this project's stopped local PostgreSQL data to the dedicated D: cache and linking its original path; the local cluster was restarted successfully. No unrelated files, databases, or company resources were changed.
+
+## Interactive journal update
+
+- [x] Historical-day navigation and a seven-day calendar, with accurate selected-day labels.
+- [x] Live completion ring, next-available-slot action, and seven-day consistency counts.
+- [x] Chart range/slot controls, line/area views, and keyboard-accessible editing from points.
+- [x] Reading availability checks, disabled occupied slots, bounded value controls, shortcuts, and preview.
+- [x] Server-side slot/exact-value history filters with user isolation and pagination tests.
+- [x] Report-period and current-history-page CSV downloads, verified by reading the downloaded files.
+- [x] Save/download feedback, skeleton loading, refresh control, keyboard shortcut, reduced-motion support.
+- [x] Desktop/mobile browser flows and a viewport check keeping glucose values above mobile navigation.
+
+All changes were made through focused Git commits and regularly pushed milestones. No new dependencies, medical diagnoses, or fabricated glucose readings were introduced. Date/slot uniqueness, the four-reading limit, authentication, user isolation, and all three report interpretations remain enforced.
+
+The interactive release from commit `25f4c4d` passed both the test/build and container smoke jobs in [GitHub Actions](https://github.com/Aahana-0204/sweety-glucose-tracker/actions/runs/48274918073). Railway deployment `e67ffcd4-3ad4-4a21-b01c-8a14ecd3eac7` serves that release at the existing HTTPS URL using the same verified personal account and persistent database.
+
+The live browser verification passed chart range/slot/view controls, keyboard editing from a chart point, guided entry and preview, history filtering, actual CSV download contents, reports, mobile layout, and logout. The deployment smoke check also passed frontend, database, authentication, reading CRUD, report calculations, and logout. Live screenshots `11` and `12` were refreshed from this release; `13` and `14` show the interactive chart and guided form.

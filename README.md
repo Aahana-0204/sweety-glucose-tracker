@@ -24,6 +24,21 @@ This is a tracking application, not medical advice, diagnosis, a medical device,
 - Mobile navigation, keyboard-accessible native dialogs, focus indicators, labeled inputs, and friendly empty/error/loading states.
 - Automated API, component, and browser tests; GitHub Actions verification workflow.
 - Repeatable demo seed and optional PostgreSQL Docker Compose configuration.
+- A browsable daily journal with recent-day buttons, previous/next navigation, a completion ring, next-slot actions, and a seven-day consistency view calculated from actual readings.
+- Chart controls for 7 days, 30 days, month-to-date, time-slot filtering, and line/area views. Select a chart point with the mouse or keyboard to edit that reading.
+- Guided entry with live slot availability, recorded-slot protection, Today/Yesterday shortcuts, number controls, and an entry preview.
+- History filters for date, time slot, and an exact glucose value across all pages; CSV exports for report periods or the current history page.
+- Save/download toasts, loading skeletons, a refresh control, keyboard shortcut **N** for a new reading, and motion that respects the system's reduced-motion preference.
+
+### Explore the journal
+
+Choose a date on the dashboard to view that day's slots, summary, and available check-ins. The recent-day buttons and seven-day bars also navigate to a historical day. The next-slot action opens the entry form for the selected date, and the report link preserves that date.
+
+Use the chart's range buttons and slot filter to inspect recorded values, or switch between line and area views. Chart points open the corresponding reading for editing; keyboard users can focus a point and press Enter. Chart filters affect the plotted readings; report summary cards continue to describe the entire selected report period.
+
+The reading form checks which slots are already recorded and selects an available slot. It preserves the current slot during an edit, checks again when saving, and still relies on the backend/database constraints for concurrent requests. Number controls remain inside the 40–600 boundaries and do not silently round decimals.
+
+Use **Export CSV** for every reading in the selected report period, or **Export page** for the currently displayed, filtered history page. The export contains dates, slot labels, and glucose values. Press **N** anywhere outside a text field to open a new reading; the shortcut never submits data.
 
 ## Stack and architecture
 
@@ -46,7 +61,7 @@ database/        Schema, safe setup script, synthetic demo seed
 server/tests/    API integration tests against a dedicated PostgreSQL database
 client/tests/    Reading form component tests
 e2e/             Actual browser workflows and screenshot capture
-screenshots/     Ten actual application screenshots
+screenshots/     Fourteen actual application screenshots, including live views
 ```
 
 ## Prerequisites
@@ -244,21 +259,21 @@ Previous month means the entire preceding calendar month, never the current mont
 
 ## API reference
 
-| Method | Path                                            | Purpose                                         |
-| ------ | ----------------------------------------------- | ----------------------------------------------- |
-| GET    | `/api/health`                                   | Check API and database connection               |
-| POST   | `/api/auth/register`                            | `{name,email,password}`; creates session        |
-| POST   | `/api/auth/login`                               | `{email,password}`; creates session             |
-| POST   | `/api/auth/logout`                              | Clear browser session cookie                    |
-| GET    | `/api/auth/me`                                  | Restore authenticated user                      |
-| GET    | `/api/readings?date=2026-10-15&page=1&limit=20` | List own readings; optional date, limit 1–100   |
-| POST   | `/api/readings`                                 | Create `{reading_date,time_slot,glucose_value}` |
-| GET    | `/api/readings/:id`                             | Get an owned reading                            |
-| PUT    | `/api/readings/:id`                             | Replace owned reading fields                    |
-| DELETE | `/api/readings/:id`                             | Delete an owned reading                         |
-| GET    | `/api/reports/daily?date=2026-10-15`            | One day's aggregate and slot details            |
-| GET    | `/api/reports/month-to-date?date=2026-10-15`    | First of month through date                     |
-| GET    | `/api/reports/monthly?date=2026-10-15`          | Entire previous calendar month                  |
+| Method | Path                                                                       | Purpose                                                                     |
+| ------ | -------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| GET    | `/api/health`                                                              | Check API and database connection                                           |
+| POST   | `/api/auth/register`                                                       | `{name,email,password}`; creates session                                    |
+| POST   | `/api/auth/login`                                                          | `{email,password}`; creates session                                         |
+| POST   | `/api/auth/logout`                                                         | Clear browser session cookie                                                |
+| GET    | `/api/auth/me`                                                             | Restore authenticated user                                                  |
+| GET    | `/api/readings?date=2026-10-15&slot=after_lunch&value=120&page=1&limit=20` | List own readings; optional date, slot and exact glucose value; limit 1–100 |
+| POST   | `/api/readings`                                                            | Create `{reading_date,time_slot,glucose_value}`                             |
+| GET    | `/api/readings/:id`                                                        | Get an owned reading                                                        |
+| PUT    | `/api/readings/:id`                                                        | Replace owned reading fields                                                |
+| DELETE | `/api/readings/:id`                                                        | Delete an owned reading                                                     |
+| GET    | `/api/reports/daily?date=2026-10-15`                                       | One day's aggregate and slot details                                        |
+| GET    | `/api/reports/month-to-date?date=2026-10-15`                               | First of month through date                                                 |
+| GET    | `/api/reports/monthly?date=2026-10-15`                                     | Entire previous calendar month                                              |
 
 Report dates default to Kolkata today. Response envelope: `{success:true,message?,data}`. Errors: `{success:false,message}`. Status codes include 200/201, 400, 401, 403, 404, 409, 413, 429, and 500. List data contains `readings` and `pagination: {page,limit,total,totalPages}`; an empty result has `totalPages: 0` while the UI displays page 1 of 1. Mutations require an `Origin` matching `CLIENT_ORIGIN` and a session cookie for protected endpoints.
 
@@ -289,20 +304,22 @@ Playwright starts the frontend/API if they are not already running. Its demo wal
 
 All images are captured from the running application with the synthetic demo account, not generated mockups.
 
-| Screen                | File                                                                   |
-| --------------------- | ---------------------------------------------------------------------- |
-| Login                 | [01-login.png](screenshots/01-login.png)                               |
-| Registration          | [02-registration.png](screenshots/02-registration.png)                 |
-| Dashboard             | [03-dashboard.png](screenshots/03-dashboard.png)                       |
-| Add reading           | [04-add-reading.png](screenshots/04-add-reading.png)                   |
-| Readings              | [05-readings.png](screenshots/05-readings.png)                         |
-| Daily report          | [06-daily-report.png](screenshots/06-daily-report.png)                 |
-| Month-to-date report  | [07-month-to-date-report.png](screenshots/07-month-to-date-report.png) |
-| Previous-month report | [08-monthly-report.png](screenshots/08-monthly-report.png)             |
-| Validation feedback   | [09-validation.png](screenshots/09-validation.png)                     |
-| Mobile dashboard      | [10-mobile-view.png](screenshots/10-mobile-view.png)                   |
-| Live HTTPS dashboard  | [11-live-dashboard.png](screenshots/11-live-dashboard.png)             |
-| Live HTTPS mobile     | [12-live-mobile.png](screenshots/12-live-mobile.png)                   |
+| Screen                 | File                                                                   |
+| ---------------------- | ---------------------------------------------------------------------- |
+| Login                  | [01-login.png](screenshots/01-login.png)                               |
+| Registration           | [02-registration.png](screenshots/02-registration.png)                 |
+| Dashboard              | [03-dashboard.png](screenshots/03-dashboard.png)                       |
+| Add reading            | [04-add-reading.png](screenshots/04-add-reading.png)                   |
+| Readings               | [05-readings.png](screenshots/05-readings.png)                         |
+| Daily report           | [06-daily-report.png](screenshots/06-daily-report.png)                 |
+| Month-to-date report   | [07-month-to-date-report.png](screenshots/07-month-to-date-report.png) |
+| Previous-month report  | [08-monthly-report.png](screenshots/08-monthly-report.png)             |
+| Validation feedback    | [09-validation.png](screenshots/09-validation.png)                     |
+| Mobile dashboard       | [10-mobile-view.png](screenshots/10-mobile-view.png)                   |
+| Live HTTPS dashboard   | [11-live-dashboard.png](screenshots/11-live-dashboard.png)             |
+| Live HTTPS mobile      | [12-live-mobile.png](screenshots/12-live-mobile.png)                   |
+| Interactive area chart | [13-interactive-chart.png](screenshots/13-interactive-chart.png)       |
+| Guided reading entry   | [14-guided-reading.png](screenshots/14-guided-reading.png)             |
 
 ![Login](screenshots/01-login.png)
 ![Reports](screenshots/07-month-to-date-report.png)
