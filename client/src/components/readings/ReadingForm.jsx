@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { readingService } from '../../services/readingService';
 import { slots, today } from '../../utils/dates';
-export default function ReadingForm({ reading, onSaved, onCancel }) {
+export default function ReadingForm({
+  reading,
+  onSaved,
+  onCancel,
+  onBusyChange,
+}) {
   const [date, setDate] = useState(reading?.reading_date || today());
   const [slot, setSlot] = useState(reading?.time_slot || 'morning_fasting');
   const [value, setValue] = useState(reading?.glucose_value ?? '');
@@ -28,6 +33,7 @@ export default function ReadingForm({ reading, onSaved, onCancel }) {
     )
       return setError('Value must be between 40 and 600 mg/dl.');
     setBusy(true);
+    onBusyChange?.(true);
     try {
       const { readings } = await readingService.list({ date, limit: 4 });
       const other = readings.filter((item) => item.id !== reading?.id);
@@ -50,6 +56,7 @@ export default function ReadingForm({ reading, onSaved, onCancel }) {
       setError(err.message);
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
   return (

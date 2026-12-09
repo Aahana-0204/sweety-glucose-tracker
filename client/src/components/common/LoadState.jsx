@@ -10,9 +10,22 @@ export default function LoadState({ loading, error }) {
       </button>
     </div>
   ) : loading ? (
-    <div className="loading-state" role="status">
-      <span className="spinner" />
-      Loading your journal…
+    <div
+      className="journal-skeleton"
+      role="status"
+      aria-label="Loading your journal"
+    >
+      <span className="sr-only">Loading your journal…</span>
+      <div className="skeleton-cards" aria-hidden="true">
+        {[0, 1, 2, 3].map((index) => (
+          <div className="skeleton-card" key={index}>
+            <i />
+            <b />
+            <span />
+          </div>
+        ))}
+      </div>
+      <div className="skeleton-plot" aria-hidden="true" />
     </div>
   ) : null;
 }

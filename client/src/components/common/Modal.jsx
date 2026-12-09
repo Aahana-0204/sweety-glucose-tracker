@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
-export default function Modal({ title, onClose, children }) {
+export default function Modal({ title, onClose, children, busy = false }) {
   const ref = useRef(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -12,7 +12,7 @@ export default function Modal({ title, onClose, children }) {
       ref={ref}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        if (!busy) onClose();
       }}
       className="modal"
       aria-labelledby="modal-title"
@@ -23,6 +23,7 @@ export default function Modal({ title, onClose, children }) {
           className="icon-button"
           aria-label="Close dialog"
           onClick={onClose}
+          disabled={busy}
         >
           <X size={20} />
         </button>

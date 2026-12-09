@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './interactive.css';
 
 @theme {
   --color-brand: #0d9488;
