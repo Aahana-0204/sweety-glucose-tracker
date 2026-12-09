@@ -21,7 +21,9 @@ export default function Stats({ report }) {
             </span>
           </div>
           <div className="stat-value">
-            {value ?? '—'}
+            <span className="value-enter" key={`${label}-${value}`}>
+              {value ?? '—'}
+            </span>
             <small>{label === 'Total readings' ? 'readings' : 'mg/dL'}</small>
           </div>
         </article>

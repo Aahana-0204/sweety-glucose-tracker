@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { calendarDays, isCalendarDate, shiftDate } from '../src/utils/dates';
 import { buildReadingsCsv } from '../src/utils/export';
+import { filterChartReadings } from '../src/utils/charts';
 
 describe('calendar navigation', () => {
   test('crosses year and leap-day boundaries without shifting the selected day', () => {
@@ -51,5 +52,60 @@ describe('reading CSV export', () => {
         },
       ]),
     ).toContain('"\'=unsafe"');
+  });
+});
+
+describe('chart selections', () => {
+  const readings = [
+    {
+      id: 1,
+      reading_date: '2024-02-29',
+      time_slot: 'after_lunch',
+      glucose_value: 120,
+    },
+    {
+      id: 2,
+      reading_date: '2024-03-01',
+      time_slot: 'after_dinner',
+      glucose_value: 130,
+    },
+    {
+      id: 3,
+      reading_date: '2024-03-01',
+      time_slot: 'morning_fasting',
+      glucose_value: 100,
+    },
+    {
+      id: 4,
+      reading_date: '2024-03-07',
+      time_slot: 'morning_fasting',
+      glucose_value: 110,
+    },
+    {
+      id: 5,
+      reading_date: '2024-03-08',
+      time_slot: 'morning_fasting',
+      glucose_value: 115,
+    },
+  ];
+  test('uses inclusive seven-day windows and chronological slot order', () => {
+    expect(
+      filterChartReadings(readings, '2024-03-07', '7').map(({ id }) => id),
+    ).toEqual([3, 2, 4]);
+    expect(readings[1].id).toBe(2);
+  });
+  test('filters months and slots without fabricating missing readings', () => {
+    expect(
+      filterChartReadings(
+        readings,
+        '2024-03-07',
+        'month',
+        'morning_fasting',
+      ).map(({ id }) => id),
+    ).toEqual([3, 4]);
+    expect(filterChartReadings(readings, '2024-03-07', '30')).toHaveLength(4);
+    expect(
+      filterChartReadings(readings, '2024-03-07', '7', 'after_breakfast'),
+    ).toEqual([]);
   });
 });
