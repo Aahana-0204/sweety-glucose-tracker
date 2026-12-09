@@ -156,6 +156,61 @@ describe('authentication and request security', () => {
 });
 
 describe('readings and ownership', () => {
+  test('combines slot and exact-value filters across history without exposing another user', async () => {
+    await post(
+      alice,
+      '/api/readings',
+      reading({ reading_date: '2024-03-15', glucose_value: 100 }),
+    );
+    await post(
+      alice,
+      '/api/readings',
+      reading({
+        reading_date: '2024-03-16',
+        time_slot: 'after_lunch',
+        glucose_value: 120,
+      }),
+    );
+    await post(
+      alice,
+      '/api/readings',
+      reading({
+        reading_date: '2024-03-17',
+        time_slot: 'after_lunch',
+        glucose_value: 100,
+      }),
+    );
+    await post(
+      bob,
+      '/api/readings',
+      reading({
+        reading_date: '2024-03-18',
+        time_slot: 'after_lunch',
+        glucose_value: 120,
+      }),
+    );
+    const matched = (
+      await alice.get('/api/readings?slot=after_lunch&value=120&limit=1')
+    ).body.data;
+    expect(matched.pagination.total).toBe(1);
+    expect(matched.readings[0].reading_date).toBe('2024-03-16');
+    const paged = (
+      await alice.get('/api/readings?slot=after_lunch&limit=1&page=2')
+    ).body.data;
+    expect(paged.pagination.total).toBe(2);
+    expect(paged.pagination.totalPages).toBe(2);
+    expect(paged.readings[0].reading_date).toBe('2024-03-16');
+  });
+  test.each([
+    'slot=bedtime',
+    'slot=__proto__',
+    'value=39',
+    'value=601',
+    'value=100.5',
+    'value=abc',
+  ])('rejects invalid history filter %s', async (query) => {
+    expect((await alice.get(`/api/readings?${query}`)).status).toBe(400);
+  });
   test('creates, gets, updates and deletes a reading', async () => {
     const created = await post(alice, '/api/readings', reading());
     expect(created.status).toBe(201);

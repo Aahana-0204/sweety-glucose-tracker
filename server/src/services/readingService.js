@@ -3,15 +3,16 @@ const AppError = require('../utils/AppError');
 const { duplicateMessage } = require('../validators/readings');
 const slotOrder =
   "CASE time_slot WHEN 'morning_fasting' THEN 1 WHEN 'after_breakfast' THEN 2 WHEN 'after_lunch' THEN 3 ELSE 4 END";
-async function list(userId, { date, page, limit }) {
-  const values = [userId, date || null];
-  const where = 'user_id=$1 AND ($2::date IS NULL OR reading_date=$2::date)';
+async function list(userId, { date, slot, value, page, limit }) {
+  const values = [userId, date || null, slot || null, value ?? null];
+  const where =
+    'user_id=$1 AND ($2::date IS NULL OR reading_date=$2::date) AND ($3::text IS NULL OR time_slot=$3) AND ($4::int IS NULL OR glucose_value=$4)';
   const count = await pool.query(
     `SELECT COUNT(*)::int AS total FROM readings WHERE ${where}`,
     values,
   );
   const { rows } = await pool.query(
-    `SELECT * FROM readings WHERE ${where} ORDER BY reading_date DESC, ${slotOrder} LIMIT $3 OFFSET $4`,
+    `SELECT * FROM readings WHERE ${where} ORDER BY reading_date DESC, ${slotOrder} LIMIT $5 OFFSET $6`,
     [...values, limit, (page - 1) * limit],
   );
   return {

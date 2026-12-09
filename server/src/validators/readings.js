@@ -11,21 +11,24 @@ function validateReading(body) {
   validateDate(reading_date);
   if (!Object.hasOwn(slots, time_slot))
     throw new AppError(400, 'Please select a valid time slot.');
-  if (
-    glucose_value === '' ||
-    glucose_value === undefined ||
-    glucose_value === null
-  )
+  return {
+    reading_date,
+    time_slot,
+    glucose_value: validateGlucoseValue(glucose_value),
+  };
+}
+function validateGlucoseValue(value) {
+  if (value === '' || value === undefined || value === null)
     throw new AppError(400, 'Please enter a glucose value.');
   if (
-    !['string', 'number'].includes(typeof glucose_value) ||
-    !/^\d+$/.test(String(glucose_value)) ||
-    !Number.isInteger(Number(glucose_value)) ||
-    Number(glucose_value) < 40 ||
-    Number(glucose_value) > 600
+    !['string', 'number'].includes(typeof value) ||
+    !/^\d+$/.test(String(value)) ||
+    !Number.isInteger(Number(value)) ||
+    Number(value) < 40 ||
+    Number(value) > 600
   )
     throw new AppError(400, 'Value must be between 40 and 600 mg/dl.');
-  return { reading_date, time_slot, glucose_value: Number(glucose_value) };
+  return Number(value);
 }
 function positiveInteger(value, name, max = 2147483647) {
   if (
@@ -40,4 +43,10 @@ function positiveInteger(value, name, max = 2147483647) {
 function duplicateMessage(slot) {
   return `You already have ${slot === 'morning_fasting' ? 'a' : 'an'} ${slots[slot]} reading for this date.`;
 }
-module.exports = { slots, validateReading, positiveInteger, duplicateMessage };
+module.exports = {
+  slots,
+  validateReading,
+  validateGlucoseValue,
+  positiveInteger,
+  duplicateMessage,
+};
