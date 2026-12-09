@@ -29,6 +29,9 @@ This is a tracking application, not medical advice, diagnosis, a medical device,
 - Guided entry with live slot availability, recorded-slot protection, Today/Yesterday shortcuts, number controls, and an entry preview.
 - History filters for date, time slot, and an exact glucose value across all pages; CSV exports for report periods or the current history page.
 - Save/download toasts, loading skeletons, a refresh control, keyboard shortcut **N** for a new reading, and motion that respects the system's reduced-motion preference.
+- Summary cards open the saved entries behind the highest, lowest, average, and total; average details show the actual sum and divisor.
+- Automatic refresh each visible minute, when returning to the app, and after changes in another tab. Successful fetch times are displayed; chart selections survive background refreshes.
+- Explicit shared-demo labels and a working **Create my own journal** action. Personal accounts start empty, without seeded readings or decorative chart data.
 
 ### Explore the journal
 
@@ -39,6 +42,10 @@ Use the chart's range buttons and slot filter to inspect recorded values, or swi
 The reading form checks which slots are already recorded and selects an available slot. It preserves the current slot during an edit, checks again when saving, and still relies on the backend/database constraints for concurrent requests. Number controls remain inside the 40–600 boundaries and do not silently round decimals.
 
 Use **Export CSV** for every reading in the selected report period, or **Export page** for the currently displayed, filtered history page. The export contains dates, slot labels, and glucose values. Press **N** anywhere outside a text field to open a new reading; the shortcut never submits data.
+
+Dashboard dates and report dates/periods are stored in the URL and survive reloads. Empty charts and reading lists include a **Record a reading** action that opens the correct date. Signing in or out refreshes other open tabs so they cannot keep displaying the previous account's cached page. These cross-tab signals contain no credentials or reading values.
+
+See the [complete data and interaction audit](DATA_AND_INTERACTION_AUDIT.md) for page-by-page data sources, verified behavior, and the changes that removed misleading static content.
 
 ## Stack and architecture
 
@@ -61,7 +68,7 @@ database/        Schema, safe setup script, synthetic demo seed
 server/tests/    API integration tests against a dedicated PostgreSQL database
 client/tests/    Reading form component tests
 e2e/             Actual browser workflows and screenshot capture
-screenshots/     Fourteen actual application screenshots, including live views
+screenshots/     Sixteen actual application screenshots, including live views
 ```
 
 ## Prerequisites
@@ -171,7 +178,7 @@ npm run dev
 - Demo email: **demo@sweety.local**
 - Demo password: **SweetyDemo123!**
 
-These demo credentials are public and intended only for a local synthetic demonstration. The seed creates readings for the previous calendar month through today in Asia/Kolkata, with two slots left pending today. Re-running the seed preserves existing account credentials and readings.
+These public credentials access a shared synthetic demonstration, clearly labeled throughout the app. When creating a new demo account, the seed creates readings for the previous calendar month through the seed date in Asia/Kolkata, with two slots left pending on that date. The account and its initial readings are created in one transaction. If the demo already exists, the seed makes no changes: edits, deletions, credentials, and future empty days are preserved across deployments. New personal accounts always start empty. Use **Create my own journal** to leave the demo and register your own account.
 
 Start services separately with `npm run dev -w server` and `npm run dev -w client` if preferred. On Windows, if npm reports an undefined shell, restore the missing variable for that terminal: `$env:ComSpec = Join-Path $env:SystemRoot 'System32\cmd.exe'`.
 
@@ -302,7 +309,7 @@ Playwright starts the frontend/API if they are not already running. Its demo wal
 
 ## Screenshots
 
-All images are captured from the running application with the synthetic demo account, not generated mockups.
+All images are captured from the running application using synthetic accounts, not generated mockups. Screenshots 15 and 16 show a fresh personal test account whose readings were entered through the UI.
 
 | Screen                 | File                                                                   |
 | ---------------------- | ---------------------------------------------------------------------- |
@@ -320,6 +327,8 @@ All images are captured from the running application with the synthetic demo acc
 | Live HTTPS mobile      | [12-live-mobile.png](screenshots/12-live-mobile.png)                   |
 | Interactive area chart | [13-interactive-chart.png](screenshots/13-interactive-chart.png)       |
 | Guided reading entry   | [14-guided-reading.png](screenshots/14-guided-reading.png)             |
+| Fresh personal journal | [15-personal-journal.png](screenshots/15-personal-journal.png)         |
+| Actual average details | [16-average-calculation.png](screenshots/16-average-calculation.png)   |
 
 ![Login](screenshots/01-login.png)
 ![Reports](screenshots/07-month-to-date-report.png)

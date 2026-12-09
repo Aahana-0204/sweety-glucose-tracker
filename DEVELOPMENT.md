@@ -44,9 +44,10 @@ Verified on **9 December 2026** using Node.js 24, PostgreSQL 17, and Chromium th
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | Jest / Supertest actual PostgreSQL API tests                        | 76 passed                                                                       |
 | Jest production cookie/header/proxy security tests                  | 4 passed                                                                        |
-| Vitest / React Testing Library component and utility tests          | 23 passed                                                                       |
-| Playwright desktop/mobile acceptance workflows                      | 3 passed                                                                        |
-| Total automated tests                                               | **106 passed**                                                                  |
+| Actual PostgreSQL seed persistence tests                            | 2 passed                                                                        |
+| Vitest / React Testing Library component, utility and refresh tests | 28 passed                                                                       |
+| Playwright desktop/mobile acceptance workflows                      | 4 passed                                                                        |
+| Total automated tests                                               | **114 passed**                                                                  |
 | ESLint                                                              | Passed                                                                          |
 | Prettier formatting check                                           | Passed                                                                          |
 | Production Vite build                                               | Passed; separate application/vendor/chart bundles                               |
@@ -59,9 +60,9 @@ Verified on **9 December 2026** using Node.js 24, PostgreSQL 17, and Chromium th
 | Mobile horizontal overflow and dialog navigation                    | Passed                                                                          |
 | Lockfile installation                                               | Local `npm ci --dry-run` passed; actual clean `npm ci` passed in GitHub Actions |
 
-GitHub Actions verifies lint, formatting, all 103 backend/component/utility tests, and the production build on Ubuntu with PostgreSQL. A verified passing pre-hosting implementation run is [available here](https://github.com/Aahana-0204/sweety-glucose-tracker/actions/runs/48241141185). Browser tests run locally with the seeded demo database. Production security tests mock only credential lookup to inspect cookie/header/proxy behavior without modifying application data; the 76 API tests use the real dedicated test database.
+GitHub Actions verifies lint, formatting, all 110 backend/component/utility tests, and the production build on Ubuntu with PostgreSQL. Browser tests run locally with the seeded demo database; the personal-data audit can also run against the live host using disposable synthetic accounts. Production security tests mock only credential lookup to inspect cookie/header/proxy behavior without modifying application data; the 76 API tests and two seed tests use the real dedicated test database.
 
-The interactive-update browser run passed all three workflows in 50.9 seconds. The walkthrough refreshes all ten required files in `screenshots/`; additional screenshots show the live site, chart controls, and guided form. Mobile images capture the actual device viewport, and desktop screenshots capture full pages.
+All four browser workflows passed together, including a final capture run with reduced motion to avoid capturing partially animated charts. The walkthrough refreshes all ten required files in `screenshots/`; additional screenshots show the live site, chart controls, guided form, and a new personal account with its actual average calculation. Mobile images capture the actual device viewport, and desktop screenshots capture full pages.
 
 ## Completed bonuses
 
@@ -78,7 +79,7 @@ The optional Docker Compose database was not started locally; local database ver
 - Frontend: <http://127.0.0.1:5173>; API health: <http://127.0.0.1:4000/api/health>.
 - Live frontend: <https://sweety-web-sweety.up.railway.app>; live API: <https://sweety-web-sweety.up.railway.app/api/health>.
 - Application/test databases: `sweety_db` / `sweety_test_db`.
-- Demo login: `demo@sweety.local` / `SweetyDemo123!` (synthetic local account).
+- Demo login: `demo@sweety.local` / `SweetyDemo123!` (synthetic shared account).
 - See README for the start commands; the Windows helper restarts the isolated database after reboot.
 - Public hosting uses the verified personal Railway Free account. Password reset, email verification, per-user timezones, and server-side JWT revocation are not implemented. Free hosting sleeps when idle and has usage limits.
 - Machine disk/memory pressure interrupted some intermediate installation/test runs; dependencies were repaired, checks rerun, and clean Linux CI independently passed. Download/browser caches were placed on D: for this workspace; no unrelated files or databases were deleted.
@@ -124,6 +125,16 @@ Docker was not available in the local terminal; image execution was verified on 
 
 All changes were made through focused Git commits and regularly pushed milestones. No new dependencies, medical diagnoses, or fabricated glucose readings were introduced. Date/slot uniqueness, the four-reading limit, authentication, user isolation, and all three report interpretations remain enforced.
 
-The interactive release from commit `25f4c4d` passed both the test/build and container smoke jobs in [GitHub Actions](https://github.com/Aahana-0204/sweety-glucose-tracker/actions/runs/48274918073). Railway deployment `e67ffcd4-3ad4-4a21-b01c-8a14ecd3eac7` serves that release at the existing HTTPS URL using the same verified personal account and persistent database.
+The earlier interactive release from commit `25f4c4d` passed both the test/build and container smoke jobs in [GitHub Actions](https://github.com/Aahana-0204/sweety-glucose-tracker/actions/runs/48274918073). Railway deployment `e67ffcd4-3ad4-4a21-b01c-8a14ecd3eac7` hosted that release using the same verified personal account and persistent database. The data-audit release below supersedes it.
 
 The live browser verification passed chart range/slot/view controls, keyboard editing from a chart point, guided entry and preview, history filtering, actual CSV download contents, reports, mobile layout, and logout. The deployment smoke check also passed frontend, database, authentication, reading CRUD, report calculations, and logout. Live screenshots `11` and `12` were refreshed from this release; `13` and `14` show the interactive chart and guided form.
+
+## Complete data and interaction audit
+
+See [DATA_AND_INTERACTION_AUDIT.md](DATA_AND_INTERACTION_AUDIT.md) for the complete inventory and corrected findings. This release removes the hardcoded login chart, identifies the shared demo, stops reseeding existing accounts, connects summaries to their source records, adds successful-fetch timestamps and automatic refresh, and verifies changes across tabs and login sessions.
+
+The runtime code at commit `7926e21` passed both the clean Linux test/build job and the Docker/PostgreSQL smoke job in [GitHub Actions](https://github.com/Aahana-0204/sweety-glucose-tracker/actions/runs/48295387451). Railway deployment `71949962-a16d-4967-9f69-a9d9ea4ff75c` reached `SUCCESS` on the verified personal account. The public URL is unchanged.
+
+The complete personal-data browser workflow then passed against the actual HTTPS deployment in 38.0 seconds, including account creation, correct empty state, summary calculations, entry editing, CSV contents, deletions, date/period persistence, cross-tab updates, and logout/login. The separate interactive/mobile browser check and API/database CRUD/report smoke check also passed. Screenshots 11, 12, 15, and 16 were captured from this live release using synthetic accounts. Hosting bootstrap logs confirmed that the existing demo was preserved.
+
+Local C: pressure recurred during browser verification. Project-generated dependencies and temporary test output were relocated to D:. The dependency move followed npm workspace links and temporarily relocated frontend/backend source too; both were restored from intact copies, the links corrected, and formatting, tests, build, and browser workflows verified. No source changes were lost and no unrelated files were removed.
