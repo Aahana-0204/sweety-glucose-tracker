@@ -1,12 +1,18 @@
 import { Pencil, Trash2, Droplets } from 'lucide-react';
 import { slots, formatDate } from '../../utils/dates';
-export default function ReadingTable({ readings, onEdit, onDelete }) {
+export default function ReadingTable({
+  readings,
+  onEdit,
+  onDelete,
+  emptyTitle = 'Your journal starts here',
+  emptyMessage = 'No glucose readings recorded for this period yet.',
+}) {
   if (!readings.length)
     return (
       <div className="empty-state">
         <Droplets size={30} />
-        <h3>Your journal starts here</h3>
-        <p>No glucose readings recorded for this period yet.</p>
+        <h3>{emptyTitle}</h3>
+        <p>{emptyMessage}</p>
       </div>
     );
   return (

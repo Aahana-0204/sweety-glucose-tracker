@@ -1,4 +1,116 @@
 /* Interaction and feedback shared across the journal. */
+.heading-actions,
+.report-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.report-heading-actions {
+  gap: 16px;
+}
+.quick-report-dates {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: -11px 0 23px;
+}
+.quick-report-dates > span {
+  color: #72837c;
+  font-size: 11px;
+  margin-right: 4px;
+}
+.quick-report-dates button {
+  background: white;
+  border: 1px solid #dfe8e3;
+  border-radius: 18px;
+  padding: 6px 13px;
+  color: #587165;
+  font-size: 11px;
+}
+.quick-report-dates button[aria-pressed='true'] {
+  background: #e8f4ec;
+  border-color: #bad9c7;
+  color: #216448;
+}
+.history-filter-bar {
+  padding: 0 22px 20px;
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.slot-filter {
+  min-width: 170px;
+  flex: 1;
+  max-width: 230px;
+}
+.slot-filter label,
+.glucose-search label {
+  margin: 0;
+  color: #63786e;
+  font-size: 11px;
+}
+.slot-filter select {
+  min-height: 37px;
+  margin-top: 6px;
+  font-size: 12px;
+  padding: 8px 10px;
+}
+.glucose-search {
+  flex: 2;
+  min-width: 210px;
+}
+.glucose-search > div {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 8px;
+}
+.glucose-search input {
+  min-width: 0;
+  min-height: 37px;
+  padding: 8px 10px 8px 32px;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.glucose-search svg {
+  position: absolute;
+  left: 11px;
+  top: calc(50% + 3px);
+  transform: translateY(-50%);
+  color: #7b8f84;
+}
+.glucose-search .btn {
+  margin-top: 6px;
+  min-height: 37px;
+}
+.clear-filter {
+  padding-bottom: 11px;
+}
+.filter-error {
+  padding: 0 22px 15px;
+  color: #b91c1c;
+  font-size: 12px;
+}
+.active-filters {
+  border-top: 1px solid #e7eee9;
+  background: #f7faf8;
+  color: #627c6c;
+  padding: 11px 22px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+}
+.filter-chip {
+  border: 1px solid #d6e8dc;
+  background: white;
+  border-radius: 20px;
+  padding: 4px 9px;
+  color: #337254;
+  font-size: 10px;
+}
 .date-shortcuts {
   display: flex;
   gap: 6px;
@@ -639,6 +751,64 @@ input[aria-invalid='true'] {
   }
 }
 @media (max-width: 640px) {
+  .heading-actions {
+    align-self: flex-start;
+  }
+  .heading-actions > .primary {
+    display: none;
+  }
+  .heading-actions .secondary {
+    padding: 8px 9px;
+    min-height: 34px;
+    font-size: 10px;
+    gap: 5px;
+  }
+  .heading-actions .secondary svg {
+    width: 13px;
+  }
+  .report-heading {
+    flex-wrap: wrap;
+  }
+  .report-heading-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .report-heading-actions > .btn {
+    font-size: 11px;
+    min-height: 37px;
+    padding: 9px 12px;
+  }
+  .report-heading-actions .report-date {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .report-heading-actions .report-date input {
+    margin: 0;
+  }
+  .quick-report-dates {
+    margin-top: -7px;
+  }
+  .history-filter-bar {
+    padding: 0 15px 17px;
+    gap: 13px;
+  }
+  .slot-filter {
+    max-width: none;
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .glucose-search {
+    flex-basis: 100%;
+  }
+  .filter-error,
+  .active-filters {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+  .clear-filter {
+    padding-bottom: 0;
+  }
   .day-browser {
     padding: 14px;
   }

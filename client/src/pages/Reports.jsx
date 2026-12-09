@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
-import { CalendarDays } from 'lucide-react';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
+import { CalendarDays, Download } from 'lucide-react';
 import { useLoad } from '../hooks/useLoad';
 import { reportService } from '../services/reportService';
-import { today, formatDate } from '../utils/dates';
+import { today, formatDate, shiftDate, isCalendarDate } from '../utils/dates';
+import { downloadReadings } from '../utils/export';
 import Stats from '../components/reports/Stats';
 import TrendChart from '../components/reports/TrendChart';
 import ReadingTable from '../components/readings/ReadingTable';
@@ -14,8 +15,14 @@ const tabs = [
   ['monthly', 'Previous month'],
 ];
 export default function Reports() {
-  const { revision, openReading } = useOutletContext();
-  const [date, setDate] = useState(today());
+  const { revision, openReading, notify } = useOutletContext();
+  const [searchParams] = useSearchParams();
+  const [date, setDate] = useState(() => {
+    const requested = searchParams.get('date');
+    return isCalendarDate(requested) && requested <= today()
+      ? requested
+      : today();
+  });
   const [type, setType] = useState('daily');
   const { data, loading, error } = useLoad(
     () => reportService.get(type, date),
@@ -23,7 +30,7 @@ export default function Reports() {
   );
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading report-heading">
         <div>
           <span className="eyebrow">LOOK BACK. SEE YOUR PATTERNS.</span>
           <h1>Your reports</h1>
@@ -31,17 +38,59 @@ export default function Reports() {
             A clearer view of the readings you’ve recorded.
           </p>
         </div>
-        <label className="report-date">
-          Reference date
-          <input
-            aria-label="Reference date"
-            type="date"
-            value={date}
-            min="1900-01-01"
-            max={today()}
-            onChange={(e) => setDate(e.target.value)}
-          />
-        </label>
+        <div className="report-heading-actions">
+          <button
+            className="btn secondary"
+            disabled={!data?.count}
+            onClick={() => {
+              try {
+                downloadReadings(data.readings, `sweety-${type}-${date}.csv`);
+                notify('Your report CSV download has started.');
+              } catch {
+                notify(
+                  'The CSV download could not start. Please try again.',
+                  'error',
+                );
+              }
+            }}
+          >
+            <Download size={16} />
+            Export CSV
+          </button>
+          <label className="report-date">
+            Reference date
+            <input
+              aria-label="Reference date"
+              type="date"
+              value={date}
+              min="1900-01-01"
+              max={today()}
+              onChange={(e) => {
+                if (isCalendarDate(e.target.value) && e.target.value <= today())
+                  setDate(e.target.value);
+              }}
+            />
+          </label>
+        </div>
+      </div>
+      <div
+        className="quick-report-dates"
+        role="group"
+        aria-label="Report date shortcuts"
+      >
+        <span>Jump to</span>
+        <button
+          aria-pressed={date === today()}
+          onClick={() => setDate(today())}
+        >
+          Today
+        </button>
+        <button
+          aria-pressed={date === shiftDate(today(), -1)}
+          onClick={() => setDate(shiftDate(today(), -1))}
+        >
+          Yesterday
+        </button>
       </div>
       <div className="tabs" role="tablist" aria-label="Report period">
         {tabs.map(([key, label]) => (
@@ -103,7 +152,11 @@ export default function Reports() {
                   Glucose
                 </span>
               </div>
-              <TrendChart readings={data.readings} />
+              <TrendChart
+                readings={data.readings}
+                anchorDate={date}
+                onInspect={openReading}
+              />
             </section>
             <section className="panel mt-6">
               <div className="panel-heading">
