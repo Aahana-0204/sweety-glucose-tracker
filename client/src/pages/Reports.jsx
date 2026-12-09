@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Download } from 'lucide-react';
 import { useLoad } from '../hooks/useLoad';
@@ -17,14 +16,25 @@ const tabs = [
 ];
 export default function Reports() {
   const { revision, openReading, notify } = useOutletContext();
-  const [searchParams] = useSearchParams();
-  const [date, setDate] = useState(() => {
-    const requested = searchParams.get('date');
-    return isCalendarDate(requested) && requested <= today()
-      ? requested
-      : today();
-  });
-  const [type, setType] = useState('daily');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requested = searchParams.get('date');
+  const date =
+    isCalendarDate(requested) && requested <= today() ? requested : today();
+  const requestedType = searchParams.get('period');
+  const type = tabs.some(([key]) => key === requestedType)
+    ? requestedType
+    : 'daily';
+  const updateSelection = (updates) =>
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        Object.entries(updates).forEach(([key, value]) => next.set(key, value));
+        return next;
+      },
+      { replace: true },
+    );
+  const setDate = (value) => updateSelection({ date: value });
+  const setType = (value) => updateSelection({ period: value });
   const { data, loading, error, updatedAt } = useLoad(
     () => reportService.get(type, date),
     [type, date, revision],
@@ -159,6 +169,11 @@ export default function Reports() {
                 readings={data.readings}
                 anchorDate={date}
                 onInspect={openReading}
+                onCreate={() =>
+                  openReading({
+                    reading_date: type === 'monthly' ? data.period.end : date,
+                  })
+                }
               />
             </section>
             <section className="panel mt-6">
@@ -175,7 +190,15 @@ export default function Reports() {
                   </p>
                 </div>
               </div>
-              <ReadingTable readings={data.readings} onEdit={openReading} />
+              <ReadingTable
+                readings={data.readings}
+                onEdit={openReading}
+                onAdd={() =>
+                  openReading({
+                    reading_date: type === 'monthly' ? data.period.end : date,
+                  })
+                }
+              />
             </section>
           </>
         )}

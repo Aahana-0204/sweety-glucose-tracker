@@ -12,6 +12,7 @@ export function useLoad(loader, dependencies, key = '') {
     setState((previous) => ({
       ...previous,
       data: previous.key === key ? previous.data : null,
+      updatedAt: previous.key === key ? previous.updatedAt : null,
       loading: true,
       error: '',
       key,

@@ -53,6 +53,7 @@ export default function TrendChart({
   anchorDate = today(),
   showRanges = false,
   onInspect,
+  onCreate,
 }) {
   const [range, setRange] = useState(showRanges ? '7' : 'all');
   const [slot, setSlot] = useState('all');
@@ -90,6 +91,7 @@ export default function TrendChart({
               ['7', '7 days'],
               ['30', '30 days'],
               ['month', 'This month'],
+              ['all', '2 months'],
             ].map(([key, label]) => (
               <button
                 key={key}
@@ -149,6 +151,11 @@ export default function TrendChart({
               ? 'No readings match this chart selection.'
               : 'No glucose readings recorded for this period yet.'}
           </p>
+          {!readings.length && onCreate && (
+            <button className="btn primary small" onClick={onCreate}>
+              Record a reading
+            </button>
+          )}
           {readings.length > 0 && (
             <button
               className="text-link"

@@ -210,6 +210,12 @@ export default function Readings() {
             <ReadingTable
               readings={data.readings}
               onEdit={openReading}
+              onAdd={() =>
+                openReading({
+                  reading_date: date || today(),
+                  ...(slot ? { time_slot: slot } : {}),
+                })
+              }
               onDelete={(reading) => {
                 setDeleting(reading);
                 setDeleteError('');

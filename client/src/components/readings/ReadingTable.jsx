@@ -4,6 +4,7 @@ export default function ReadingTable({
   readings,
   onEdit,
   onDelete,
+  onAdd,
   emptyTitle = 'Your journal starts here',
   emptyMessage = 'No glucose readings recorded for this period yet.',
 }) {
@@ -13,6 +14,11 @@ export default function ReadingTable({
         <Droplets size={30} />
         <h3>{emptyTitle}</h3>
         <p>{emptyMessage}</p>
+        {onAdd && (
+          <button className="btn primary small" onClick={onAdd}>
+            Record a reading
+          </button>
+        )}
       </div>
     );
   return (

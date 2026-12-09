@@ -57,11 +57,13 @@ export default function Stats({ report, onEdit }) {
       {detail && (
         <Modal title={`${detail} details`} onClose={() => setDetail(null)}>
           <p className="muted my-5">
-            {detail === 'Average reading'
-              ? `${readings.reduce((sum, reading) => sum + reading.glucose_value, 0)} ÷ ${readings.length} recorded readings = ${Number(report.average).toFixed(1)} mg/dL (rounded to one decimal). Missing slots are excluded.`
-              : detail === 'Total readings'
-                ? `${readings.length} saved readings in this selected period. Missing slots are excluded.`
-                : `${selected.length} ${selected.length === 1 ? 'entry matches' : 'entries match'} the ${detail === 'Highest reading' ? 'highest' : 'lowest'} saved value in this period.`}
+            {!readings.length
+              ? 'No saved readings remain in this selected period.'
+              : detail === 'Average reading'
+                ? `${readings.reduce((sum, reading) => sum + reading.glucose_value, 0)} ÷ ${readings.length} recorded readings = ${Number(report.average).toFixed(1)} mg/dL (rounded to one decimal). Missing slots are excluded.`
+                : detail === 'Total readings'
+                  ? `${readings.length} saved readings in this selected period. Missing slots are excluded.`
+                  : `${selected.length} ${selected.length === 1 ? 'entry matches' : 'entries match'} the ${detail === 'Highest reading' ? 'highest' : 'lowest'} saved value in this period.`}
           </p>
           <ReadingTable
             readings={selected}

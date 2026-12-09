@@ -1,5 +1,4 @@
-import { Link, useOutletContext } from 'react-router-dom';
-import { useState } from 'react';
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import {
   Plus,
   ArrowRight,
@@ -34,7 +33,14 @@ const icons = [Sunrise, Coffee, Sun, Moon];
 export default function Dashboard() {
   const { user } = useAuth();
   const { revision, openReading } = useOutletContext();
-  const [date, setDate] = useState(today());
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requested = searchParams.get('date');
+  const date =
+    isCalendarDate(requested) && requested <= today() ? requested : today();
+  const setDate = (value) =>
+    setSearchParams(value === today() ? {} : { date: value }, {
+      replace: true,
+    });
   const isToday = date === today();
   const { data, loading, error, updatedAt } = useLoad(
     () =>
@@ -342,6 +348,7 @@ export default function Dashboard() {
                 anchorDate={date}
                 showRanges
                 onInspect={openReading}
+                onCreate={() => openReading({ reading_date: date })}
               />
             </section>
             <aside className="rhythm-card">
@@ -366,6 +373,7 @@ export default function Dashboard() {
                   <button
                     key={day}
                     aria-label={`Review ${formatDate(day)}: ${dayCounts[day]} readings`}
+                    disabled={day < '1900-01-01'}
                     onClick={() => setDate(day)}
                   >
                     <span>
@@ -406,7 +414,11 @@ export default function Dashboard() {
                 <ArrowRight size={15} />
               </Link>
             </div>
-            <ReadingTable readings={data[3].readings} onEdit={openReading} />
+            <ReadingTable
+              readings={data[3].readings}
+              onEdit={openReading}
+              onAdd={() => openReading({ reading_date: date })}
+            />
           </section>
         </>
       )}

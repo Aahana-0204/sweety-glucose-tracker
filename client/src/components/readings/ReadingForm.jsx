@@ -116,6 +116,7 @@ export default function ReadingForm({
         <input
           type="date"
           value={date}
+          disabled={busy}
           onChange={(e) => {
             setDate(e.target.value);
             setError('');
@@ -133,6 +134,7 @@ export default function ReadingForm({
         <button
           type="button"
           aria-pressed={date === today()}
+          disabled={busy}
           onClick={() => {
             setDate(today());
             setError('');
@@ -143,6 +145,7 @@ export default function ReadingForm({
         <button
           type="button"
           aria-pressed={date === shiftDate(today(), -1)}
+          disabled={busy}
           onClick={() => {
             setDate(shiftDate(today(), -1));
             setError('');
@@ -156,6 +159,7 @@ export default function ReadingForm({
         <select
           id="reading-slot"
           value={slot}
+          disabled={busy}
           onChange={(e) => {
             setSlot(e.target.value);
             setError('');
@@ -179,32 +183,37 @@ export default function ReadingForm({
         className={`availability-note ${fullDay ? 'day-complete' : ''}`}
         role="status"
       >
-        {checkingAvailability
-          ? 'Checking available time slots…'
-          : (availability.date === date ? availability.error : '') ||
-            (fullDay
-              ? 'All 4 slots are recorded. Choose another date or edit an existing reading.'
-              : `${otherReadings.length} ${reading?.id ? 'other slots' : 'of 4 slots'} recorded. Available slots are ready to select.`)}
-        {!checkingAvailability && (
-          <div className="availability-dots" aria-hidden="true">
-            {Object.keys(slots).map((key) => (
-              <span
-                className={
-                  otherReadings.some((item) => item.time_slot === key)
-                    ? 'used'
-                    : ''
-                }
-                key={key}
-              >
-                {otherReadings.some((item) => item.time_slot === key) ? (
-                  <Check size={10} />
-                ) : (
-                  <i />
-                )}
-              </span>
-            ))}
-          </div>
-        )}
+        {!isCalendarDate(date) || date > today()
+          ? 'Choose a valid date on or before today to check slots.'
+          : checkingAvailability
+            ? 'Checking available time slots…'
+            : (availability.date === date ? availability.error : '') ||
+              (fullDay
+                ? 'All 4 slots are recorded. Choose another date or edit an existing reading.'
+                : `${otherReadings.length} ${reading?.id ? 'other slots' : 'of 4 slots'} recorded. Available slots are ready to select.`)}
+        {isCalendarDate(date) &&
+          date <= today() &&
+          !checkingAvailability &&
+          !availability.error && (
+            <div className="availability-dots" aria-hidden="true">
+              {Object.keys(slots).map((key) => (
+                <span
+                  className={
+                    otherReadings.some((item) => item.time_slot === key)
+                      ? 'used'
+                      : ''
+                  }
+                  key={key}
+                >
+                  {otherReadings.some((item) => item.time_slot === key) ? (
+                    <Check size={10} />
+                  ) : (
+                    <i />
+                  )}
+                </span>
+              ))}
+            </div>
+          )}
       </div>
       <div className="glucose-field">
         <label htmlFor="glucose-value">Glucose value</label>
@@ -227,6 +236,7 @@ export default function ReadingForm({
               type="number"
               inputMode="numeric"
               value={value}
+              disabled={busy}
               onChange={(e) => {
                 setValue(e.target.value);
                 setError('');
