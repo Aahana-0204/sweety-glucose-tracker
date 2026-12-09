@@ -77,7 +77,12 @@ describe('reading form', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Date cannot be in the future.',
     );
-    expect(readingService.list).not.toHaveBeenCalled();
+    expect(readingService.save).not.toHaveBeenCalled();
+    expect(
+      readingService.list.mock.calls.every(
+        ([params]) => params.date !== '2999-01-01',
+      ),
+    ).toBe(true);
   });
   test('shows backend validation errors', async () => {
     setup();
@@ -154,5 +159,49 @@ describe('reading form', () => {
     await userEvent.click(screen.getByText('Cancel'));
     expect(cancel).toHaveBeenCalledOnce();
     expect(readingService.save).not.toHaveBeenCalled();
+  });
+  test('marks occupied slots and automatically selects an available one', async () => {
+    readingService.list.mockResolvedValue({
+      readings: [{ id: 1, time_slot: 'morning_fasting' }],
+    });
+    setup();
+    await waitFor(() =>
+      expect(
+        screen.getByRole('option', { name: 'Morning (fasting) · recorded' }),
+      ).toBeDisabled(),
+    );
+    expect(screen.getByLabelText('Time slot')).toHaveValue('after_breakfast');
+  });
+  test('clearly disables adding when the selected day is complete', async () => {
+    readingService.list.mockResolvedValue({
+      readings: [
+        'morning_fasting',
+        'after_breakfast',
+        'after_lunch',
+        'after_dinner',
+      ].map((time_slot, id) => ({ id, time_slot })),
+    });
+    setup();
+    await screen.findByText(/All 4 slots are recorded/);
+    expect(screen.getByRole('button', { name: 'Save reading' })).toBeDisabled();
+  });
+  test('value controls respect the assignment boundaries', async () => {
+    setup();
+    fireEvent.change(screen.getByLabelText('Glucose value'), {
+      target: { value: '40' },
+    });
+    expect(
+      screen.getByRole('button', { name: 'Decrease glucose value' }),
+    ).toBeDisabled();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Increase glucose value' }),
+    );
+    expect(screen.getByLabelText('Glucose value')).toHaveValue(41);
+    fireEvent.change(screen.getByLabelText('Glucose value'), {
+      target: { value: '600' },
+    });
+    expect(
+      screen.getByRole('button', { name: 'Increase glucose value' }),
+    ).toBeDisabled();
   });
 });

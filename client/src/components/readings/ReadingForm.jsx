@@ -1,6 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Check, Minus, Plus } from 'lucide-react';
 import { readingService } from '../../services/readingService';
-import { slots, today } from '../../utils/dates';
+import {
+  slots,
+  today,
+  shiftDate,
+  isCalendarDate,
+  formatDate,
+} from '../../utils/dates';
 export default function ReadingForm({
   reading,
   onSaved,
@@ -12,16 +19,56 @@ export default function ReadingForm({
   const [value, setValue] = useState(reading?.glucose_value ?? '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [availability, setAvailability] = useState({
+    date: '',
+    readings: [],
+    loading: false,
+    error: '',
+  });
+  const dayReadings = availability.date === date ? availability.readings : [];
+  const otherReadings = dayReadings.filter((item) => item.id !== reading?.id);
+  const fullDay = otherReadings.length >= 4;
+  const checkingAvailability =
+    availability.date === date && availability.loading;
+  const validValue =
+    /^\d+$/.test(String(value)) && Number(value) >= 40 && Number(value) <= 600;
+  useEffect(() => {
+    let active = true;
+    if (!isCalendarDate(date) || date > today()) return;
+    setAvailability({ date, readings: [], loading: true, error: '' });
+    readingService
+      .list({ date, limit: 4 })
+      .then(({ readings }) => {
+        if (!active) return;
+        setAvailability({ date, readings, loading: false, error: '' });
+        const occupied = readings
+          .filter((item) => item.id !== reading?.id)
+          .map((item) => item.time_slot);
+        setSlot((current) =>
+          occupied.includes(current)
+            ? Object.keys(slots).find((key) => !occupied.includes(key)) ||
+              current
+            : current,
+        );
+      })
+      .catch(() => {
+        if (active)
+          setAvailability({
+            date,
+            readings: [],
+            loading: false,
+            error:
+              'Slot availability could not be loaded. Saving will check again.',
+          });
+      });
+    return () => {
+      active = false;
+    };
+  }, [date, reading?.id]);
   async function submit(event) {
     event.preventDefault();
     setError('');
-    if (
-      !date ||
-      date < '1900-01-01' ||
-      Number.isNaN(new Date(`${date}T00:00:00Z`).getTime()) ||
-      new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date
-    )
-      return setError('Please select a valid date.');
+    if (!isCalendarDate(date)) return setError('Please select a valid date.');
     if (date > today()) return setError('Date cannot be in the future.');
     if (!Object.hasOwn(slots, slot))
       return setError('Please select a valid time slot.');
@@ -69,44 +116,160 @@ export default function ReadingForm({
         <input
           type="date"
           value={date}
-          onChange={(e) => setDate(e.target.value)}
+          onChange={(e) => {
+            setDate(e.target.value);
+            setError('');
+          }}
           min="1900-01-01"
           max={today()}
           required
         />
       </label>
+      <div
+        className="date-shortcuts"
+        role="group"
+        aria-label="Reading date shortcuts"
+      >
+        <button
+          type="button"
+          aria-pressed={date === today()}
+          onClick={() => {
+            setDate(today());
+            setError('');
+          }}
+        >
+          Today
+        </button>
+        <button
+          type="button"
+          aria-pressed={date === shiftDate(today(), -1)}
+          onClick={() => {
+            setDate(shiftDate(today(), -1));
+            setError('');
+          }}
+        >
+          Yesterday
+        </button>
+      </div>
       <label>
         Time slot
-        <select value={slot} onChange={(e) => setSlot(e.target.value)}>
+        <select
+          value={slot}
+          onChange={(e) => {
+            setSlot(e.target.value);
+            setError('');
+          }}
+        >
           {Object.entries(slots).map(([key, label]) => (
-            <option value={key} key={key}>
+            <option
+              value={key}
+              key={key}
+              disabled={otherReadings.some((item) => item.time_slot === key)}
+            >
               {label}
+              {otherReadings.some((item) => item.time_slot === key)
+                ? ' · recorded'
+                : ''}
             </option>
           ))}
         </select>
       </label>
+      <div
+        className={`availability-note ${fullDay ? 'day-complete' : ''}`}
+        role="status"
+      >
+        {checkingAvailability
+          ? 'Checking available time slots…'
+          : availability.error ||
+            (fullDay
+              ? 'All 4 slots are recorded. Choose another date or edit an existing reading.'
+              : `${otherReadings.length} ${reading?.id ? 'other slots' : 'of 4 slots'} recorded. Available slots are ready to select.`)}
+        {!checkingAvailability && (
+          <div className="availability-dots" aria-hidden="true">
+            {Object.keys(slots).map((key) => (
+              <span
+                className={
+                  otherReadings.some((item) => item.time_slot === key)
+                    ? 'used'
+                    : ''
+                }
+                key={key}
+              >
+                {otherReadings.some((item) => item.time_slot === key) ? (
+                  <Check size={10} />
+                ) : (
+                  <i />
+                )}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
       <div className="glucose-field">
         <label htmlFor="glucose-value">Glucose value</label>
-        <div className="unit-input">
-          <input
-            id="glucose-value"
-            type="number"
-            inputMode="numeric"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            min="40"
-            max="600"
-            step="1"
-            placeholder="e.g. 110"
-            aria-describedby="value-help"
-            required
-          />
-          <span aria-hidden="true">mg/dL</span>
+        <div className="glucose-stepper">
+          <button
+            type="button"
+            className="stepper-button"
+            aria-label="Decrease glucose value"
+            disabled={!validValue || Number(value) <= 40 || busy}
+            onClick={() => {
+              setValue(Number(value) - 1);
+              setError('');
+            }}
+          >
+            <Minus size={17} />
+          </button>
+          <div className="unit-input">
+            <input
+              id="glucose-value"
+              type="number"
+              inputMode="numeric"
+              value={value}
+              onChange={(e) => {
+                setValue(e.target.value);
+                setError('');
+              }}
+              min="40"
+              max="600"
+              step="1"
+              placeholder="e.g. 110"
+              aria-describedby="value-help"
+              aria-invalid={value !== '' && !validValue}
+              required
+            />
+            <span aria-hidden="true">mg/dL</span>
+          </div>
+          <button
+            type="button"
+            className="stepper-button"
+            aria-label="Increase glucose value"
+            disabled={!validValue || Number(value) >= 600 || busy}
+            onClick={() => {
+              setValue(Number(value) + 1);
+              setError('');
+            }}
+          >
+            <Plus size={17} />
+          </button>
         </div>
       </div>
       <p id="value-help" className="muted text-xs mb-5">
         Enter a whole number between 40 and 600 mg/dL.
       </p>
+      <div className="reading-preview">
+        <div>
+          <span>YOUR ENTRY PREVIEW</span>
+          <strong>{slots[slot]}</strong>
+          <small>
+            {isCalendarDate(date) ? formatDate(date) : 'Select a date'}
+          </small>
+        </div>
+        <div className="preview-value">
+          {validValue ? value : '—'}
+          <small>mg/dL</small>
+        </div>
+      </div>
       {error && (
         <div className="alert error" role="alert">
           {error}
@@ -121,7 +284,10 @@ export default function ReadingForm({
         >
           Cancel
         </button>
-        <button className="btn primary" disabled={busy}>
+        <button
+          className="btn primary"
+          disabled={busy || fullDay || checkingAvailability}
+        >
           {busy ? 'Saving…' : 'Save reading'}
         </button>
       </div>
