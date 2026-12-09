@@ -107,6 +107,8 @@ test('demo walkthrough captures the actual application on desktop and mobile', a
   await page.reload();
   await expect(page.getByText('2 of 4')).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
+  const glucoseBox = await page.locator('.slot-value').first().boundingBox();
+  expect(glucoseBox.y + glucoseBox.height).toBeLessThanOrEqual(777);
   await page.screenshot({
     path: 'screenshots/10-mobile-view.png',
     fullPage: false,
