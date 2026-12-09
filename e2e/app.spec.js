@@ -32,7 +32,9 @@ test('demo walkthrough captures the actual application on desktop and mobile', a
     page.getByRole('heading', { name: /Hello, Alex/ }),
   ).toBeVisible();
   await expect(page.getByText('2 of 4')).toBeVisible();
-  await page.waitForTimeout(400);
+  await expect(
+    page.getByRole('button', { name: /Edit chart reading:/ }).first(),
+  ).toBeVisible();
   await page.screenshot({
     path: 'screenshots/03-dashboard.png',
     fullPage: true,
@@ -43,12 +45,12 @@ test('demo walkthrough captures the actual application on desktop and mobile', a
     .click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByLabel('Time slot').selectOption('after_lunch');
-  await page.getByLabel('Glucose value').fill('124');
+  await page.getByLabel('Glucose value', { exact: true }).fill('124');
   await page.screenshot({
     path: 'screenshots/04-add-reading.png',
     fullPage: true,
   });
-  await page.getByLabel('Glucose value').fill('');
+  await page.getByLabel('Glucose value', { exact: true }).fill('');
   await page.getByRole('button', { name: 'Save reading' }).click();
   await expect(page.getByRole('alert')).toHaveText(
     'Please enter a glucose value.',
@@ -176,7 +178,9 @@ test('new user registers, creates four slots, edits, reports, deletes and logs o
       .click();
     await page.getByLabel('Date', { exact: true }).fill('2024-06-15');
     await page.getByLabel('Time slot').selectOption(slot);
-    await page.getByLabel('Glucose value').fill(String(100 + index * 20));
+    await page
+      .getByLabel('Glucose value', { exact: true })
+      .fill(String(100 + index * 20));
     await page.getByRole('button', { name: 'Save reading' }).click();
     await expect(page.getByRole('dialog')).not.toBeVisible();
     await expect(
@@ -198,7 +202,7 @@ test('new user registers, creates four slots, edits, reports, deletes and logs o
       exact: true,
     })
     .click();
-  await page.getByLabel('Glucose value').fill('105');
+  await page.getByLabel('Glucose value', { exact: true }).fill('105');
   await page.getByRole('button', { name: 'Save reading' }).click();
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await expect(page.locator('tbody tr').first()).toContainText('105');

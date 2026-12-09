@@ -1,4 +1,10 @@
 /* Interaction and feedback shared across the journal. */
+.slot-field {
+  margin-bottom: 19px;
+}
+.slot-field > label {
+  margin-bottom: 0;
+}
 .heading-actions,
 .report-heading-actions {
   display: flex;
@@ -887,7 +893,7 @@ input[aria-invalid='true'] {
   }
   .toast {
     right: 18px;
-    bottom: 86px;
+    bottom: 148px;
   }
   .skeleton-cards {
     grid-template-columns: repeat(2, 1fr);

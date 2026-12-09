@@ -60,6 +60,16 @@ export default function TrendChart({
   const reducedMotion = useReducedMotion();
   const gradientId = useId().replaceAll(':', '');
   const visible = filterChartReadings(readings, anchorDate, range, slot);
+  const chartData = visible.map((reading) => ({
+    ...reading,
+    pointKey: `${reading.reading_date}:${reading.time_slot}`,
+  }));
+  const dayTicks = chartData
+    .filter(
+      (reading, index) =>
+        !index || reading.reading_date !== chartData[index - 1].reading_date,
+    )
+    .map((reading) => reading.pointKey);
   const Chart = view === 'area' ? AreaChart : LineChart;
   const Series = view === 'area' ? Area : Line;
   const dot = ({ cx, cy, payload }) => (
@@ -93,7 +103,7 @@ export default function TrendChart({
         )}
         <div className="chart-tools">
           <label className="sr-only" htmlFor={`slot-${gradientId}`}>
-            Chart time slot
+            Chart slot filter
           </label>
           <select
             id={`slot-${gradientId}`}
@@ -159,7 +169,7 @@ export default function TrendChart({
         >
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <Chart
-              data={visible}
+              data={chartData}
               margin={{ top: 12, right: 20, left: -15, bottom: 5 }}
             >
               <defs>
@@ -174,9 +184,10 @@ export default function TrendChart({
                 strokeDasharray="4 5"
               />
               <XAxis
-                dataKey="reading_date"
+                dataKey="pointKey"
+                ticks={dayTicks}
                 tickFormatter={(value) =>
-                  formatDate(value, { year: undefined })
+                  formatDate(value.slice(0, 10), { year: undefined })
                 }
                 axisLine={false}
                 tickLine={false}
@@ -214,15 +225,7 @@ export default function TrendChart({
                 strokeWidth={2.5}
                 fill={view === 'area' ? `url(#${gradientId})` : undefined}
                 dot={dot}
-                activeDot={({ cx, cy, payload }) => (
-                  <ReadingDot
-                    cx={cx}
-                    cy={cy}
-                    payload={payload}
-                    radius={6}
-                    onInspect={onInspect}
-                  />
-                )}
+                activeDot={false}
                 isAnimationActive={!reducedMotion}
                 animationDuration={450}
               />

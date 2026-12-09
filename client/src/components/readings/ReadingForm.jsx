@@ -151,9 +151,10 @@ export default function ReadingForm({
           Yesterday
         </button>
       </div>
-      <label>
-        Time slot
+      <div className="slot-field">
+        <label htmlFor="reading-slot">Time slot</label>
         <select
+          id="reading-slot"
           value={slot}
           onChange={(e) => {
             setSlot(e.target.value);
@@ -173,14 +174,14 @@ export default function ReadingForm({
             </option>
           ))}
         </select>
-      </label>
+      </div>
       <div
         className={`availability-note ${fullDay ? 'day-complete' : ''}`}
         role="status"
       >
         {checkingAvailability
           ? 'Checking available time slots…'
-          : availability.error ||
+          : (availability.date === date ? availability.error : '') ||
             (fullDay
               ? 'All 4 slots are recorded. Choose another date or edit an existing reading.'
               : `${otherReadings.length} ${reading?.id ? 'other slots' : 'of 4 slots'} recorded. Available slots are ready to select.`)}
