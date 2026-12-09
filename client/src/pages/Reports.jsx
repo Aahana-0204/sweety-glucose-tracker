@@ -8,11 +8,122 @@ import Stats from '../components/reports/Stats';
 import TrendChart from '../components/reports/TrendChart';
 import ReadingTable from '../components/readings/ReadingTable';
 import LoadState from '../components/common/LoadState';
-const tabs = [['daily', 'Daily'], ['month-to-date', 'Month to date'], ['monthly', 'Previous month']];
+const tabs = [
+  ['daily', 'Daily'],
+  ['month-to-date', 'Month to date'],
+  ['monthly', 'Previous month'],
+];
 export default function Reports() {
   const { revision, openReading } = useOutletContext();
   const [date, setDate] = useState(today());
   const [type, setType] = useState('daily');
-  const { data, loading, error } = useLoad(() => reportService.get(type, date), [type, date, revision]);
-  return <><div className="page-heading"><div><span className="eyebrow">LOOK BACK. SEE YOUR PATTERNS.</span><h1>Your reports</h1><p className="muted">A clearer view of the readings you’ve recorded.</p></div><label className="report-date">Reference date<input aria-label="Reference date" type="date" value={date} min="1900-01-01" max={today()} onChange={(e) => setDate(e.target.value)} /></label></div><div className="tabs" role="tablist" aria-label="Report period">{tabs.map(([key, label]) => <button key={key} id={`tab-${key}`} role="tab" aria-controls="report-content" aria-selected={type === key} className={type === key ? 'active' : ''} onClick={() => setType(key)} onKeyDown={(event) => { if (['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); const index = (tabs.findIndex(([value]) => value === key) + (event.key === 'ArrowRight' ? 1 : 2)) % 3; setType(tabs[index][0]); document.getElementById(`tab-${tabs[index][0]}`).focus(); } }} tabIndex={type === key ? 0 : -1}>{label}</button>)}</div><div role="tabpanel" id="report-content" aria-labelledby={`tab-${type}`}><LoadState loading={loading} error={error} />{data && <><div className="report-period"><CalendarDays size={18} /><strong>{formatDate(data.period.start)}{data.period.start !== data.period.end && ` — ${formatDate(data.period.end)}`}</strong><span>{type === 'daily' ? 'One day at a time' : type === 'monthly' ? 'Entire previous calendar month' : 'First of the month through your selected date'}</span></div><Stats report={data} /><section className="panel mt-6"><div className="panel-heading"><div><h2>Glucose trend</h2><p className="muted text-sm">Each point is an actual reading · mg/dL</p></div><span className="chart-key"><i />Glucose</span></div><TrendChart readings={data.readings} /></section><section className="panel mt-6"><div className="panel-heading"><div><h2>{type === 'daily' ? 'Daily slot breakdown' : 'Readings in this period'}</h2><p className="muted text-sm">{data.count} recorded {data.count === 1 ? 'reading' : 'readings'}</p></div></div><ReadingTable readings={data.readings} onEdit={openReading} /></section></>}</div></>;
+  const { data, loading, error } = useLoad(
+    () => reportService.get(type, date),
+    [type, date, revision],
+  );
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">LOOK BACK. SEE YOUR PATTERNS.</span>
+          <h1>Your reports</h1>
+          <p className="muted">
+            A clearer view of the readings you’ve recorded.
+          </p>
+        </div>
+        <label className="report-date">
+          Reference date
+          <input
+            aria-label="Reference date"
+            type="date"
+            value={date}
+            min="1900-01-01"
+            max={today()}
+            onChange={(e) => setDate(e.target.value)}
+          />
+        </label>
+      </div>
+      <div className="tabs" role="tablist" aria-label="Report period">
+        {tabs.map(([key, label]) => (
+          <button
+            key={key}
+            id={`tab-${key}`}
+            role="tab"
+            aria-controls="report-content"
+            aria-selected={type === key}
+            className={type === key ? 'active' : ''}
+            onClick={() => setType(key)}
+            onKeyDown={(event) => {
+              if (['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+                event.preventDefault();
+                const index =
+                  (tabs.findIndex(([value]) => value === key) +
+                    (event.key === 'ArrowRight' ? 1 : 2)) %
+                  3;
+                setType(tabs[index][0]);
+                document.getElementById(`tab-${tabs[index][0]}`).focus();
+              }
+            }}
+            tabIndex={type === key ? 0 : -1}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="report-content" aria-labelledby={`tab-${type}`}>
+        <LoadState loading={loading} error={error} />
+        {data && (
+          <>
+            <div className="report-period">
+              <CalendarDays size={18} />
+              <strong>
+                {formatDate(data.period.start)}
+                {data.period.start !== data.period.end &&
+                  ` — ${formatDate(data.period.end)}`}
+              </strong>
+              <span>
+                {type === 'daily'
+                  ? 'One day at a time'
+                  : type === 'monthly'
+                    ? 'Entire previous calendar month'
+                    : 'First of the month through your selected date'}
+              </span>
+            </div>
+            <Stats report={data} />
+            <section className="panel mt-6">
+              <div className="panel-heading">
+                <div>
+                  <h2>Glucose trend</h2>
+                  <p className="muted text-sm">
+                    Each point is an actual reading · mg/dL
+                  </p>
+                </div>
+                <span className="chart-key">
+                  <i />
+                  Glucose
+                </span>
+              </div>
+              <TrendChart readings={data.readings} />
+            </section>
+            <section className="panel mt-6">
+              <div className="panel-heading">
+                <div>
+                  <h2>
+                    {type === 'daily'
+                      ? 'Daily slot breakdown'
+                      : 'Readings in this period'}
+                  </h2>
+                  <p className="muted text-sm">
+                    {data.count} recorded{' '}
+                    {data.count === 1 ? 'reading' : 'readings'}
+                  </p>
+                </div>
+              </div>
+              <ReadingTable readings={data.readings} onEdit={openReading} />
+            </section>
+          </>
+        )}
+      </div>
+    </>
+  );
 }

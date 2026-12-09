@@ -7,11 +7,27 @@ exports.list = async (req, res) => {
   if (date !== undefined) validateDate(date);
   const page = positiveInteger(req.query.page ?? 1, 'page', 1000000);
   const limit = positiveInteger(req.query.limit ?? 20, 'page size', 100);
-  res.json({ success: true, data: await service.list(req.user.id, { date, page, limit }) });
+  res.json({
+    success: true,
+    data: await service.list(req.user.id, { date, page, limit }),
+  });
 };
-exports.get = async (req, res) => res.json({ success: true, data: await service.get(req.user.id, id(req)) });
-exports.create = async (req, res) => res.status(201).json({ success: true, message: 'Reading added successfully.', data: await service.save(req.user.id, validateReading(req.body)) });
-exports.update = async (req, res) => res.json({ success: true, message: 'Reading updated successfully.', data: await service.save(req.user.id, validateReading(req.body), id(req)) });
+exports.get = async (req, res) =>
+  res.json({ success: true, data: await service.get(req.user.id, id(req)) });
+exports.create = async (req, res) =>
+  res
+    .status(201)
+    .json({
+      success: true,
+      message: 'Reading added successfully.',
+      data: await service.save(req.user.id, validateReading(req.body)),
+    });
+exports.update = async (req, res) =>
+  res.json({
+    success: true,
+    message: 'Reading updated successfully.',
+    data: await service.save(req.user.id, validateReading(req.body), id(req)),
+  });
 exports.remove = async (req, res) => {
   await service.remove(req.user.id, id(req));
   res.json({ success: true, message: 'Reading deleted successfully.' });
