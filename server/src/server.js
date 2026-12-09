@@ -1,8 +1,8 @@
 const app = require('./app');
 const config = require('./config/env');
 const pool = require('./config/db');
-const server = app.listen(config.port, '127.0.0.1', () =>
-  console.log(`Sweety API listening at http://127.0.0.1:${config.port}`),
+const server = app.listen(config.port, config.host, () =>
+  console.log(`Sweety API listening on ${config.host}:${config.port}`),
 );
 function shutdown() {
   server.close(() => pool.end().then(() => process.exit(0)));

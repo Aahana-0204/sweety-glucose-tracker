@@ -1,4 +1,5 @@
 process.env.NODE_ENV = 'production';
+process.env.TRUST_PROXY = '1';
 jest.mock('../src/services/authService', () => ({
   login: jest.fn(async () => ({
     id: 1,
@@ -12,6 +13,12 @@ const pool = require('../src/config/db');
 afterAll(() => pool.end());
 
 describe('production browser security', () => {
+  test('binds to the production network interface and trusts only one configured proxy hop', () => {
+    expect(require('../src/config/env').host).toBe('0.0.0.0');
+    expect(app.get('trust proxy')).toBe(1);
+    expect(app.get('trust proxy fn')('127.0.0.1', 0)).toBe(true);
+    expect(app.get('trust proxy fn')('127.0.0.1', 1)).toBe(false);
+  });
   test('sets Secure, HttpOnly and SameSite session cookie flags', async () => {
     const result = await request(app)
       .post('/api/auth/login')

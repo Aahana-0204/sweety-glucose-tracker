@@ -8,6 +8,7 @@ const pool = require('./config/db');
 const AppError = require('./utils/AppError');
 const app = express();
 app.disable('x-powered-by');
+if (config.trustProxy) app.set('trust proxy', config.trustProxy);
 app.use(helmet());
 app.use(cors({ origin: config.origins, credentials: true }));
 app.use((req, res, next) => {
