@@ -121,6 +121,12 @@ test('every journal view follows personal saved data, including cross-tab change
       await expect(page.getByRole('dialog')).toContainText(
         '280 ÷ 2 recorded readings = 140.0 mg/dL',
       );
+      expect(
+        await page
+          .getByRole('dialog')
+          .locator('.table-scroll')
+          .evaluate((element) => element.scrollWidth <= element.clientWidth),
+      ).toBe(true);
       await page.screenshot({ path: 'screenshots/16-average-calculation.png' });
     }
     await page

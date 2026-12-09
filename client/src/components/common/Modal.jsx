@@ -1,6 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
-export default function Modal({ title, onClose, children, busy = false }) {
+export default function Modal({
+  title,
+  onClose,
+  children,
+  busy = false,
+  wide = false,
+}) {
   const ref = useRef(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -14,7 +20,7 @@ export default function Modal({ title, onClose, children, busy = false }) {
         event.preventDefault();
         if (!busy) onClose();
       }}
-      className="modal"
+      className={`modal${wide ? ' modal-wide' : ''}`}
       aria-labelledby="modal-title"
     >
       <div className="flex items-center justify-between mb-2">

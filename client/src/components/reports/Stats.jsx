@@ -55,7 +55,7 @@ export default function Stats({ report, onEdit }) {
         ))}
       </div>
       {detail && (
-        <Modal title={`${detail} details`} onClose={() => setDetail(null)}>
+        <Modal title={`${detail} details`} onClose={() => setDetail(null)} wide>
           <p className="muted my-5">
             {!readings.length
               ? 'No saved readings remain in this selected period.'

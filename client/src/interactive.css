@@ -946,6 +946,9 @@ input[aria-invalid='true'] {
   color: #64748b;
   margin: 8px 0 14px;
 }
+.modal.modal-wide {
+  width: min(760px, calc(100vw - 30px));
+}
 .stat-card-action {
   text-align: left;
   font: inherit;
