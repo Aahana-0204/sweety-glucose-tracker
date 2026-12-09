@@ -57,6 +57,11 @@ describe('authentication and request security', () => {
     const bad = await alice.post('/api/readings').set('Origin', origin).set('Content-Type', 'application/json').send('{invalid'); expect(bad.status).toBe(400); expect(bad.body.success).toBe(false);
     expect((await post(alice, '/api/readings', { value: 'x'.repeat(11000) })).status).toBe(413);
   });
+  test('rate limits repeated authentication attempts', async () => {
+    let result;
+    for (let i = 0; i < 31; i += 1) result = await post(request(app), '/api/auth/login', {});
+    expect(result.status).toBe(429); expect(result.body.message).toContain('Too many attempts');
+  });
 });
 
 describe('readings and ownership', () => {
