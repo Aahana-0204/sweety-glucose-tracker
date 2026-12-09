@@ -5,6 +5,7 @@ import AuthPage from './pages/AuthPage';
 import Dashboard from './pages/Dashboard';
 import Readings from './pages/Readings';
 import Reports from './pages/Reports';
+import Account from './pages/Account';
 import NotFound from './pages/NotFound';
 function Protected() {
   const { user, loading } = useAuth();
@@ -21,6 +22,7 @@ export default function App() {
         <Route index element={<Dashboard />} />
         <Route path="/readings" element={<Readings />} />
         <Route path="/reports" element={<Reports />} />
+        <Route path="/account" element={<Account />} />
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>

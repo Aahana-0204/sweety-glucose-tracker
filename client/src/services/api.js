@@ -9,7 +9,8 @@ api.interceptors.response.use(
   (error) => {
     if (
       error.response?.status === 401 &&
-      !error.config.url.startsWith('/auth/')
+      (!error.config.url.startsWith('/auth/') ||
+        error.config.url === '/auth/me')
     )
       window.dispatchEvent(new Event('session-expired'));
     return Promise.reject(

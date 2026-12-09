@@ -9,6 +9,7 @@ import {
   Plus,
   CalendarDays,
   RefreshCw,
+  UserRound,
 } from 'lucide-react';
 import Brand from '../common/Brand';
 import Modal from '../common/Modal';
@@ -56,7 +57,9 @@ export default function Layout() {
       ? 'Readings'
       : location.pathname === '/reports'
         ? 'Reports'
-        : 'Overview';
+        : location.pathname === '/account'
+          ? 'Account'
+          : 'Overview';
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -67,6 +70,7 @@ export default function Layout() {
             ['/', LayoutDashboard, 'Dashboard'],
             ['/readings', List, 'Readings'],
             ['/reports', ChartNoAxesCombined, 'Reports'],
+            ['/account', UserRound, 'Account'],
           ].map(([to, Icon, label]) => (
             <NavLink key={to} to={to} end={to === '/'}>
               <Icon size={19} />
@@ -84,13 +88,17 @@ export default function Layout() {
                 : 'Your saved readings and daily progress.'}
             </p>
           </div>
-          <div className="profile">
+          <NavLink
+            to="/account"
+            className="profile"
+            aria-label="Manage account"
+          >
             <div className="avatar">{user.name[0].toUpperCase()}</div>
             <div className="profile-name">
               <strong>{user.name}</strong>
               <span>{demo ? 'Shared demo account' : user.email}</span>
             </div>
-          </div>
+          </NavLink>
           <button
             className="logout"
             onClick={() =>
@@ -115,7 +123,10 @@ export default function Layout() {
               className="icon-button refresh-button"
               aria-label="Refresh journal"
               title="Refresh journal"
-              onClick={() => refresh()}
+              onClick={() => {
+                if (location.pathname === '/account') window.location.reload();
+                else refresh();
+              }}
             >
               <RefreshCw className="refresh-icon" key={revision} size={16} />
             </button>

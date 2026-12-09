@@ -47,8 +47,16 @@ export function AuthProvider({ children }) {
       destination === '/register' ? '/register' : '/login',
     );
   };
+  const updateAccount = async (changes) => {
+    const updated = await authService.update(changes);
+    setUser(updated);
+    signalSessionChange();
+    return updated;
+  };
   return (
-    <AuthContext.Provider value={{ user, loading, authenticate, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, authenticate, logout, updateAccount }}
+    >
       {children}
     </AuthContext.Provider>
   );
