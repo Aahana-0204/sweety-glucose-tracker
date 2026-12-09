@@ -26,9 +26,9 @@ async function createDatabase() {
 }
 
 createDatabase()
-  .catch(() => {
+  .catch((error) => {
     console.error(
-      'Database creation failed. The hosting bootstrap needs database creation permission.',
+      `Could not prepare the hosted database (${error.code || error.name}). Check connection availability and database creation permission.`,
     );
     process.exitCode = 1;
   })
