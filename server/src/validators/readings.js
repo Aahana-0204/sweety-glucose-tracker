@@ -37,4 +37,7 @@ function positiveInteger(value, name, max = 2147483647) {
     throw new AppError(400, `Invalid ${name}.`);
   return Number(value);
 }
-module.exports = { slots, validateReading, positiveInteger };
+function duplicateMessage(slot) {
+  return `You already have ${slot === 'morning_fasting' ? 'a' : 'an'} ${slots[slot]} reading for this date.`;
+}
+module.exports = { slots, validateReading, positiveInteger, duplicateMessage };

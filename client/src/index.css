@@ -195,6 +195,12 @@ select:focus {
 .unit-input {
   position: relative;
 }
+.glucose-field {
+  margin-bottom: 19px;
+}
+.glucose-field > label {
+  margin-bottom: 0;
+}
 .password-input input,
 .unit-input input {
   padding-right: 64px;

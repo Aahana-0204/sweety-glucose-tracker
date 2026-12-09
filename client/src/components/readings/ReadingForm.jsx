@@ -35,7 +35,7 @@ export default function ReadingForm({ reading, onSaved, onCancel }) {
         throw new Error('You can add only 4 readings per day.');
       if (other.some((item) => item.time_slot === slot))
         throw new Error(
-          `You already have an ${slots[slot]} reading for this date.`,
+          `You already have ${slot === 'morning_fasting' ? 'a' : 'an'} ${slots[slot]} reading for this date.`,
         );
       await readingService.save(
         { reading_date: date, time_slot: slot, glucose_value: Number(value) },
@@ -78,10 +78,11 @@ export default function ReadingForm({ reading, onSaved, onCancel }) {
           ))}
         </select>
       </label>
-      <label>
-        Glucose value
+      <div className="glucose-field">
+        <label htmlFor="glucose-value">Glucose value</label>
         <div className="unit-input">
           <input
+            id="glucose-value"
             type="number"
             inputMode="numeric"
             value={value}
@@ -93,9 +94,9 @@ export default function ReadingForm({ reading, onSaved, onCancel }) {
             aria-describedby="value-help"
             required
           />
-          <span>mg/dL</span>
+          <span aria-hidden="true">mg/dL</span>
         </div>
-      </label>
+      </div>
       <p id="value-help" className="muted text-xs mb-5">
         Enter a whole number between 40 and 600 mg/dL.
       </p>

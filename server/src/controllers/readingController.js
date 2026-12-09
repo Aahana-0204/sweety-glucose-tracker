@@ -15,13 +15,11 @@ exports.list = async (req, res) => {
 exports.get = async (req, res) =>
   res.json({ success: true, data: await service.get(req.user.id, id(req)) });
 exports.create = async (req, res) =>
-  res
-    .status(201)
-    .json({
-      success: true,
-      message: 'Reading added successfully.',
-      data: await service.save(req.user.id, validateReading(req.body)),
-    });
+  res.status(201).json({
+    success: true,
+    message: 'Reading added successfully.',
+    data: await service.save(req.user.id, validateReading(req.body)),
+  });
 exports.update = async (req, res) =>
   res.json({
     success: true,

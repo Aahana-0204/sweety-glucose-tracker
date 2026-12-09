@@ -1,6 +1,6 @@
 const pool = require('../config/db');
 const AppError = require('../utils/AppError');
-const { slots } = require('../validators/readings');
+const { duplicateMessage } = require('../validators/readings');
 const slotOrder =
   "CASE time_slot WHEN 'morning_fasting' THEN 1 WHEN 'after_breakfast' THEN 2 WHEN 'after_lunch' THEN 3 ELSE 4 END";
 async function list(userId, { date, page, limit }) {
@@ -49,10 +49,7 @@ async function save(userId, reading, id) {
     if (rows.length >= 4)
       throw new AppError(409, 'You can add only 4 readings per day.');
     if (rows.some((row) => row.time_slot === time_slot))
-      throw new AppError(
-        409,
-        `You already have an ${slots[time_slot]} reading for this date.`,
-      );
+      throw new AppError(409, duplicateMessage(time_slot));
     const result = id
       ? await connection.query(
           'UPDATE readings SET reading_date=$1,time_slot=$2,glucose_value=$3 WHERE id=$4 AND user_id=$5 RETURNING *',
@@ -67,10 +64,7 @@ async function save(userId, reading, id) {
   } catch (error) {
     await connection.query('ROLLBACK');
     if (error.code === '23505')
-      throw new AppError(
-        409,
-        `You already have an ${slots[time_slot]} reading for this date.`,
-      );
+      throw new AppError(409, duplicateMessage(time_slot));
     throw error;
   } finally {
     connection.release();
