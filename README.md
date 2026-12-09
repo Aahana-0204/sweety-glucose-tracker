@@ -344,6 +344,10 @@ All images are captured from the running application using synthetic accounts, n
 ![Reports](screenshots/07-month-to-date-report.png)
 <img src="screenshots/10-mobile-view.png" alt="Sweety mobile dashboard" width="320" />
 
+## Four-page project overview
+
+For a concise walkthrough of the implementation, use the [Word document](docs/Sweety_Project_Overview_Aahana.docx) or [PDF copy](docs/Sweety_Project_Overview_Aahana.pdf). It includes the required-feature checklist, use-case map, system architecture, data model, reading workflow, tested report calculation, verification results, extras, and scope limits. The diagrams describe the implemented application; the chart uses an automated-test fixture.
+
 ## Notes, limits, and future improvements
 
 - PostgreSQL is used because the assignment explicitly requires it, despite its MERN wording.
