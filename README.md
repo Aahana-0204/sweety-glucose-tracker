@@ -134,6 +134,8 @@ It never changes the installed PostgreSQL service or existing databases. It bind
 | `TEST_DATABASE_URL` | Dedicated integration database; pathname must be `/sweety_test_db`                                   |
 | `JWT_SECRET`        | Random secret, at least 32 characters; never commit it                                               |
 | `PORT`              | Backend port, default `4000`                                                                         |
+| `HOST`              | Optional interface override; defaults to `127.0.0.1` locally and `0.0.0.0` in production             |
+| `TRUST_PROXY`       | Trusted reverse-proxy hop count, default `0`; use `1` behind Railway's ingress                       |
 | `CLIENT_ORIGIN`     | Comma-separated exact trusted browser origins, default localhost and 127.0.0.1 on port 5173          |
 | `NODE_ENV`          | `development`, `test`, or `production`; production enables Secure cookies and built frontend serving |
 | `POSTGRES_PASSWORD` | Only for optional Docker database creation                                                           |
@@ -160,7 +162,33 @@ Start services separately with `npm run dev -w server` and `npm run dev -w clien
 npm run build
 ```
 
-Set `NODE_ENV=production` and `CLIENT_ORIGIN` to your exact HTTPS application origin, then run `npm start`. Express serves `client/dist` and `/api` on port 4000. Use an HTTPS reverse proxy in deployment: production cookies are Secure and are intentionally not sent over plain HTTP. Local development uses the Vite URL above. Public hosting is not configured by this repository.
+Set `NODE_ENV=production` and `CLIENT_ORIGIN` to your exact HTTPS application origin, then run `npm start`. Express serves `client/dist` and `/api` on the configured `PORT`, binding to `0.0.0.0` in production. Use an HTTPS reverse proxy in deployment: production cookies are Secure and are intentionally not sent over plain HTTP. Set `TRUST_PROXY` to the actual number of trusted ingress proxies so authentication rate limits distinguish clients correctly. Local development uses the Vite URL above.
+
+### Full-stack container hosting
+
+The root `Dockerfile` builds React and packages the Express application in one Node.js 24 image. It runs as an unprivileged user, applies the non-destructive PostgreSQL schema at startup, then starts Express. PostgreSQL must run as a separate persistent database service; data is never stored in the application container.
+
+Configure these runtime variables on the hosting service:
+
+```dotenv
+NODE_ENV=production
+DATABASE_URL=YOUR_HOSTED_POSTGRESQL_CONNECTION_STRING
+JWT_SECRET=YOUR_NEW_RANDOM_PRODUCTION_SECRET
+CLIENT_ORIGIN=https://YOUR_APPLICATION_DOMAIN
+TRUST_PROXY=1
+```
+
+The platform may supply `PORT` automatically. Use the database's private connection URL when the services share a private network. Configure `/api/health` as the platform health check. Keep database credentials and the production JWT secret in hosting environment variables; `.dockerignore` excludes actual environment files, local data, Git metadata, and generated dependencies.
+
+After deployment, use the application URL to verify the real frontend, database, registration/session flow, reading CRUD, reports, and logout:
+
+```sh
+node scripts/smoke-deployment.js https://YOUR_APPLICATION_DOMAIN
+```
+
+This creates one uniquely named synthetic test account and removes its test reading. It never modifies existing users' readings. The GitHub Actions container job builds the exact Docker image and runs this check with an isolated PostgreSQL service. To seed a public demonstration, run `node database/seed.js` inside the hosted application's environment against its own database; never upload local medical data.
+
+The deployment must belong to the owner's verified personal hosting account. Company accounts and the explicitly excluded `caumangratani` account are not authorized. A live deployment URL will be documented after authenticated deployment and verification; repository configuration alone does not mean the application is hosted.
 
 ## Database design and security
 

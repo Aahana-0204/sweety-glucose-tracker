@@ -28,3 +28,30 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+  container:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: sweety
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: sweety_db
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: docker build -t sweety-ci .
+      - run: >-
+          docker run --detach --name sweety-smoke --network host
+          --env DATABASE_URL=postgresql://sweety:ci-only-password@127.0.0.1:5432/sweety_db
+          --env JWT_SECRET=ci-only-container-secret-more-than-thirty-two-characters
+          --env PORT=4000 --env CLIENT_ORIGIN=http://127.0.0.1:4000
+          --env TRUST_PROXY=1 sweety-ci
+      - run: node scripts/smoke-deployment.js http://127.0.0.1:4000
+      - if: failure()
+        run: docker logs sweety-smoke

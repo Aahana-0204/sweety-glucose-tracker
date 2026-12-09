@@ -43,10 +43,10 @@ Verified on **9 December 2026** using Node.js 24, PostgreSQL 17, and Chromium th
 | Check                                                               | Result                                                                          |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | Jest / Supertest actual PostgreSQL API tests                        | 69 passed                                                                       |
-| Jest production cookie/header security tests                        | 3 passed                                                                        |
+| Jest production cookie/header/proxy security tests                  | 4 passed                                                                        |
 | Vitest / React Testing Library component tests                      | 14 passed                                                                       |
 | Playwright desktop/mobile acceptance workflows                      | 2 passed                                                                        |
-| Total automated tests                                               | **88 passed**                                                                   |
+| Total automated tests                                               | **89 passed** (including the previously verified component/browser suites)      |
 | ESLint                                                              | Passed                                                                          |
 | Prettier formatting check                                           | Passed                                                                          |
 | Production Vite build                                               | Passed; separate application/vendor/chart bundles                               |
@@ -59,7 +59,7 @@ Verified on **9 December 2026** using Node.js 24, PostgreSQL 17, and Chromium th
 | Mobile horizontal overflow and dialog navigation                    | Passed                                                                          |
 | Lockfile installation                                               | Local `npm ci --dry-run` passed; actual clean `npm ci` passed in GitHub Actions |
 
-GitHub Actions verifies lint, formatting, all 86 backend/component tests, and the production build on Ubuntu with PostgreSQL. A verified passing implementation run is [available here](https://github.com/Aahana-0204/sweety-glucose-tracker/actions/runs/48241141185). Browser tests run locally with the seeded demo database. The three production security tests mock only credential lookup to inspect cookie/header behavior without modifying application data; the 69 API tests use the real dedicated test database.
+GitHub Actions verifies lint, formatting, all 87 backend/component tests, and the production build on Ubuntu with PostgreSQL. A verified passing pre-hosting implementation run is [available here](https://github.com/Aahana-0204/sweety-glucose-tracker/actions/runs/48241141185). Browser tests run locally with the seeded demo database. Production security tests mock only credential lookup to inspect cookie/header/proxy behavior without modifying application data; the 69 API tests use the real dedicated test database.
 
 The final browser run passed both workflows in 18.9 seconds. The walkthrough refreshes all ten files in `screenshots/`; the mobile image captures the real device viewport, and desktop screenshots capture full pages.
 
@@ -82,3 +82,17 @@ The Docker container itself was not started: runtime/database verification used 
 - No public application hosting, password reset, email verification, per-user timezones, or server-side JWT revocation is implemented. These are documented limitations, not assignment requirements.
 - Machine disk/memory pressure interrupted some intermediate installation/test runs; dependencies were repaired, checks rerun, and clean Linux CI independently passed. Download/browser caches were placed on D: for this workspace; no unrelated files or databases were deleted.
 - An intermediate dependency-relocation mistake and its restoration remain visible in the genuine Git history. Final source is present in the requested project root.
+
+## Live hosting follow-up
+
+- [x] Bind the production server to the host-provided port on `0.0.0.0`.
+- [x] Add explicitly configured reverse-proxy trust for client IP rate limiting.
+- [x] Verify production interface/proxy behavior in backend tests (73 backend tests passed).
+- [x] Prepare a non-root full-stack Docker image and secret-excluding build context.
+- [x] Add a container-build CI job and reusable deployment smoke check.
+- [ ] Verify personal hosting account ownership; company and `caumangratani` accounts are excluded.
+- [ ] Deploy the application and persistent PostgreSQL using that personal account.
+- [ ] Configure the exact HTTPS origin, production secrets, health check, and demo data.
+- [ ] Verify the live application and document its public URL.
+
+Hosting account discovery found an expired Railway session and an excluded Vercel identity. Personal Railway login is required before cloud resources can be created. Docker is not currently available in the local terminal, so the new image will be verified by the container CI job and the actual hosting build, rather than claimed as locally tested.
