@@ -16,4 +16,5 @@ router.post('/register', limiter, controller.register);
 router.post('/login', limiter, controller.login);
 router.post('/logout', controller.logout);
 router.get('/me', requireAuth, controller.me);
+router.patch('/me', requireAuth, limiter, controller.update);
 module.exports = router;

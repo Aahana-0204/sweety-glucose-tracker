@@ -27,4 +27,19 @@ function credentials(body, registration = false) {
     name: registration ? name.trim() : undefined,
   };
 }
-module.exports = { credentials };
+function accountChanges(body) {
+  const { name, email, current_password, new_password } = body || {};
+  const normalized = credentials(
+    { name, email, password: current_password },
+    true,
+  );
+  if (new_password !== undefined && new_password !== '')
+    credentials({ email, password: new_password });
+  return {
+    name: normalized.name,
+    email: normalized.email,
+    current_password,
+    new_password: new_password || '',
+  };
+}
+module.exports = { credentials, accountChanges };

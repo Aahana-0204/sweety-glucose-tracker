@@ -14,11 +14,14 @@ async function requireAuth(req, res, next) {
     return next(new AppError(401, 'Please log in to continue.'));
   }
   const { rows } = await pool.query(
-    'SELECT id,name,email FROM users WHERE id=$1',
+    'SELECT id,name,email,created_at,updated_at,session_version FROM users WHERE id=$1',
     [payload.sub],
   );
   if (!rows[0]) throw new AppError(401, 'Please log in to continue.');
-  req.user = rows[0];
+  if ((payload.version ?? 0) !== rows[0].session_version)
+    throw new AppError(401, 'Your session has expired. Please log in again.');
+  const { session_version: _version, ...user } = rows[0];
+  req.user = user;
   next();
 }
 module.exports = requireAuth;
